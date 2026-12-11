@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BbsPageLayout } from "@/components/bbs/bbs-page-layout";
+import { BbsText } from "@/components/bbs/preferences-provider";
 import { TopicCard } from "@/components/topics/topic-card";
 import { TopicListSkeleton } from "@/components/topics/topic-list-skeleton";
 import { getArchiveBoardData } from "@/lib/data/topics";
@@ -50,37 +51,52 @@ async function ArchiveDirectory({
             href="/"
             className="btn-term mb-1 inline-block border border-dimborder bg-crtblack px-2 py-0.5 text-xs text-phosphor"
           >
-            &lt;- CD .. (目録へ戻る)
+            <BbsText
+              jp="<- CD .. (目録へ戻る)"
+              en="<- CD .. (RETURN TO ACTIVE TOPICS)"
+            />
           </Link>
           <h2
             id="archive-heading"
             className="font-vt text-3xl uppercase tracking-wider text-phosphor"
           >
-            ■ 過去ログ一覧 · ALL ARCHIVES
+            <BbsText
+              jp="■ 過去ログ一覧 · ALL ARCHIVES"
+              en="ALL DISCUSSIONS & ARCHIVES"
+            />
           </h2>
         </div>
 
         <span className="border border-dimborder bg-crtblack px-2.5 py-1 text-xs text-phosphor">
-          件数 INDEX: {filteredTopics.length}
+          <BbsText jp="件数 INDEX:" en="INDEX_COUNT:" /> {filteredTopics.length}
         </span>
       </div>
 
       {/* Status Filter Bar */}
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <Link href="/topics" className={filterLinkClass("all")}>
-          [全て / ALL ({allTopics.length})]
+          <BbsText
+            jp={`[全て / ALL (${allTopics.length})]`}
+            en={`[ALL (${allTopics.length})]`}
+          />
         </Link>
         <Link
           href="/topics?status=active"
           className={filterLinkClass("active")}
         >
-          [公開 / OPEN ({activeCount})]
+          <BbsText
+            jp={`[公開 / OPEN (${activeCount})]`}
+            en={`[OPEN (${activeCount})]`}
+          />
         </Link>
         <Link
           href="/topics?status=closed"
           className={filterLinkClass("closed")}
         >
-          [締切 / CLOSED ({closedCount})]
+          <BbsText
+            jp={`[締切 / CLOSED (${closedCount})]`}
+            en={`[CLOSED (${closedCount})]`}
+          />
         </Link>
       </div>
 
@@ -90,7 +106,10 @@ async function ArchiveDirectory({
             &gt; NO RECORDS MATCH FILTER [{filter.toUpperCase()}]
           </p>
           <p className="text-xs text-emerald">
-            Broadcast a topic from SysOp Admin or switch archive filter.
+            <BbsText
+              jp="管理室からスレッドを作成するか、別のフィルタを選択してください。"
+              en="Broadcast a topic from SysOp Admin or switch archive filter."
+            />
           </p>
         </div>
       ) : (

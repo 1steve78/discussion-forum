@@ -13,16 +13,16 @@
   --font-pixel: var(--font-silkscreen), var(--font-dotgothic16), monospace;
   --font-heading: var(--font-silkscreen), var(--font-dotgothic16), monospace;
 
-  /* Crisp P31 Monochrome Phosphor CRT Palette */
-  --color-crtblack: #000000;
-  --color-crtpanel: #000000;
-  --color-crtpanelhover: #000000;
-  --color-phosphor: #00ff1a;
-  --color-emerald: #00c414;
-  --color-forest: #005a08;
-  --color-dimborder: #00880c;
-  --color-crtamber: #ffb000;
-  --color-crtred: #ff3333;
+  /* Dynamic Monochrome CRT Palette (Green / Amber / Cyan) */
+  --color-crtblack: var(--crt-black);
+  --color-crtpanel: var(--crt-black);
+  --color-crtpanelhover: var(--crt-black);
+  --color-phosphor: var(--crt-phosphor);
+  --color-emerald: var(--crt-emerald);
+  --color-forest: var(--crt-forest);
+  --color-dimborder: var(--crt-dimborder);
+  --color-crtamber: var(--crt-amber);
+  --color-crtred: var(--crt-red);
 
   /* Zero modern drop/glow shadows */
   --shadow-crt: none;
@@ -30,7 +30,7 @@
   --shadow-crt-amber: none;
   --shadow-crt-red: none;
 
-  /* shadcn/ui semantic variables mapped to pure black/green CRT tokens */
+  /* shadcn/ui semantic variables mapped to active CRT theme */
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -69,39 +69,68 @@
   --radius-4xl: 0px;
 }
 
+/* Theme 1 (Default): P31 Phosphor Green */
 :root {
-  --background: #000000;
-  --foreground: #00ff1a;
-  --card: #000000;
-  --card-foreground: #00ff1a;
-  --popover: #000000;
-  --popover-foreground: #00ff1a;
-  --primary: #00ff1a;
-  --primary-foreground: #000000;
-  --secondary: #000000;
-  --secondary-foreground: #00ff1a;
-  --muted: #000000;
-  --muted-foreground: #00c414;
-  --accent: #00ff1a;
-  --accent-foreground: #000000;
-  --destructive: #ff3333;
-  --border: #00880c;
-  --input: #00880c;
-  --ring: #00ff1a;
-  --chart-1: #00ff1a;
-  --chart-2: #00c414;
-  --chart-3: #ffb000;
-  --chart-4: #ff3333;
-  --chart-5: #005a08;
+  --crt-black: #000000;
+  --crt-phosphor: #00ff1a;
+  --crt-emerald: #00c414;
+  --crt-dimborder: #00880c;
+  --crt-forest: #005a08;
+  --crt-amber: #ffb000;
+  --crt-red: #ff3333;
+
+  --background: var(--crt-black);
+  --foreground: var(--crt-phosphor);
+  --card: var(--crt-black);
+  --card-foreground: var(--crt-phosphor);
+  --popover: var(--crt-black);
+  --popover-foreground: var(--crt-phosphor);
+  --primary: var(--crt-phosphor);
+  --primary-foreground: var(--crt-black);
+  --secondary: var(--crt-black);
+  --secondary-foreground: var(--crt-phosphor);
+  --muted: var(--crt-black);
+  --muted-foreground: var(--crt-emerald);
+  --accent: var(--crt-phosphor);
+  --accent-foreground: var(--crt-black);
+  --destructive: var(--crt-red);
+  --border: var(--crt-dimborder);
+  --input: var(--crt-dimborder);
+  --ring: var(--crt-phosphor);
+  --chart-1: var(--crt-phosphor);
+  --chart-2: var(--crt-emerald);
+  --chart-3: var(--crt-amber);
+  --chart-4: var(--crt-red);
+  --chart-5: var(--crt-forest);
   --radius: 0px;
-  --sidebar: #000000;
-  --sidebar-foreground: #00ff1a;
-  --sidebar-primary: #00ff1a;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #000000;
-  --sidebar-accent-foreground: #00ff1a;
-  --sidebar-border: #00880c;
-  --sidebar-ring: #00ff1a;
+  --sidebar: var(--crt-black);
+  --sidebar-foreground: var(--crt-phosphor);
+  --sidebar-primary: var(--crt-phosphor);
+  --sidebar-primary-foreground: var(--crt-black);
+  --sidebar-accent: var(--crt-black);
+  --sidebar-accent-foreground: var(--crt-phosphor);
+  --sidebar-border: var(--crt-dimborder);
+  --sidebar-ring: var(--crt-phosphor);
+}
+
+/* Theme 2: P3 Vintage Amber CRT */
+:root[data-theme="amber"] {
+  --crt-phosphor: #ffb000;
+  --crt-emerald: #d18600;
+  --crt-dimborder: #8f5700;
+  --crt-forest: #573400;
+  --crt-amber: #ffe066;
+  --crt-red: #ff4444;
+}
+
+/* Theme 3: PC-98 Cyber Cyan CRT */
+:root[data-theme="cyan"] {
+  --crt-phosphor: #00f0ff;
+  --crt-emerald: #00b4c8;
+  --crt-dimborder: #00778a;
+  --crt-forest: #004552;
+  --crt-amber: #ffb000;
+  --crt-red: #ff4444;
 }
 
 @layer base {
@@ -110,9 +139,9 @@
   }
   html,
   body {
-    background-color: #000000;
-    color: #00ff1a;
-    font-family: var(--font-share-tech-mono), var(--font-courier-prime), monospace;
+    background-color: var(--crt-black);
+    color: var(--crt-phosphor);
+    font-family: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -158,21 +187,21 @@ body.scanlines-off .crt-scanlines {
 
 /* Instant CRT Reverse-Video Buttons (zero modern transitions/glows/lift) */
 .btn-term:hover:not(:disabled) {
-  background-color: #00ff1a;
-  color: #000000;
-  border-color: #00ff1a;
+  background-color: var(--crt-phosphor);
+  color: var(--crt-black);
+  border-color: var(--crt-phosphor);
 }
 
 .btn-term-danger:hover:not(:disabled) {
-  background-color: #ff3333;
-  color: #000000;
-  border-color: #ff3333;
+  background-color: var(--crt-red);
+  color: var(--crt-black);
+  border-color: var(--crt-red);
 }
 
 .btn-term-amber:hover:not(:disabled) {
-  background-color: #ffb000;
-  color: #000000;
-  border-color: #ffb000;
+  background-color: var(--crt-amber);
+  color: var(--crt-black);
+  border-color: var(--crt-amber);
 }
 
 /* Custom Scrollbar for CRT Terminal */
@@ -182,15 +211,15 @@ body.scanlines-off .crt-scanlines {
 }
 
 ::-webkit-scrollbar-track {
-  background: #000000;
-  border-left: 1px solid #005a08;
+  background: var(--crt-black);
+  border-left: 1px solid var(--crt-forest);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #00880c;
-  border: 1px solid #00ff1a;
+  background: var(--crt-dimborder);
+  border: 1px solid var(--crt-phosphor);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #00ff1a;
+  background: var(--crt-phosphor);
 }

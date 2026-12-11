@@ -1,4 +1,6 @@
 export const SCANLINE_STORAGE_KEY = "tcr_crt_scanlines";
+export const CRT_THEME_STORAGE_KEY = "tcr_crt_theme_v1";
+export const JP_MODE_STORAGE_KEY = "tcr_jp_mode_v1";
 export const ANON_TOKEN_STORAGE_KEY = "tcr_anonymous_token_v1";
 export const USER_REACTIONS_STORAGE_KEY = "tcr_user_reactions_v1";
 export const REPORTED_OPINIONS_STORAGE_KEY = "tcr_reported_opinions_v1";

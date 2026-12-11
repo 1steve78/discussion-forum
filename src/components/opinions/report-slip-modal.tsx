@@ -1,23 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 
 const VIOLATION_OPTIONS = [
   {
     value: "Personal Information / Doxxing",
-    label: "[01] 個人情報晒し / DOXXING",
+    labelJp: "[01] 個人情報晒し / DOXXING",
+    labelEn: "[01] PERSONAL INFO / DOXXING",
   },
   {
     value: "Spam or Automated Bot",
-    label: "[02] スパム・BOT / SPAM",
+    labelJp: "[02] スパム・BOT / SPAM",
+    labelEn: "[02] AUTOMATED BOT / SPAM",
   },
   {
     value: "Hate Speech or Harassment",
-    label: "[03] 誹謗中傷 / HARASSMENT",
+    labelJp: "[03] 誹謗中傷 / HARASSMENT",
+    labelEn: "[03] HARASSMENT / ABUSE",
   },
   {
     value: "Off-Topic / Corrupted Data",
-    label: "[04] スレ違い / OFF-TOPIC",
+    labelJp: "[04] スレ違い / OFF-TOPIC",
+    labelEn: "[04] OFF-TOPIC / NOISE",
   },
 ] as const;
 
@@ -34,6 +39,8 @@ export function ReportSlipModal({
   onClose,
   onSubmit,
 }: ReportSlipModalProps) {
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
   const [reason, setReason] = useState<string>(VIOLATION_OPTIONS[0].value);
 
   useEffect(() => {
@@ -60,7 +67,11 @@ export function ReportSlipModal({
         <div className="mb-4 flex items-center justify-between border-b border-crtred pb-2.5">
           <div className="flex items-center gap-2 text-sm font-bold tracking-wider text-crtred">
             <span>[!]</span>
-            <h3 id="report-modal-heading">管理室へ通報 // FLAG FOR SYSOP</h3>
+            <h3 id="report-modal-heading">
+              {isJp
+                ? "管理室へ通報 // FLAG FOR SYSOP"
+                : "FLAG ENTRY FOR SYSOP REVIEW"}
+            </h3>
           </div>
           <button
             type="button"
@@ -93,7 +104,7 @@ export function ReportSlipModal({
         >
           {VIOLATION_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
-              {opt.label}
+              {isJp ? opt.labelJp : opt.labelEn}
             </option>
           ))}
         </select>
@@ -105,7 +116,7 @@ export function ReportSlipModal({
             onClick={onClose}
             className="btn-term border border-dimborder bg-crtblack px-3 py-2 text-xs font-bold uppercase text-emerald"
           >
-            [ ABORT ]
+            {isJp ? "[ 中止 / ABORT ]" : "[ ABORT ]"}
           </button>
           <button
             type="button"
@@ -113,7 +124,11 @@ export function ReportSlipModal({
             onClick={() => onSubmit(target.opinionId, reason)}
             className="btn-term-danger border border-crtred bg-crtblack px-4 py-2 text-xs font-bold uppercase text-crtred disabled:opacity-60"
           >
-            {submitting ? "[ SENDING... ]" : "[ TRANSMIT REPORT -> ]"}
+            {submitting
+              ? "[ SENDING... ]"
+              : isJp
+                ? "[ 通報送信 -> ]"
+                : "[ TRANSMIT REPORT -> ]"}
           </button>
         </div>
       </div>

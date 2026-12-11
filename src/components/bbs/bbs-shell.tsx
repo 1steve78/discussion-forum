@@ -7,6 +7,11 @@ import {
   BbsTourModal,
   type TourFocusZone,
 } from "@/components/bbs/bbs-tour-modal";
+import {
+  CRT_THEME_OPTIONS,
+  type CrtTheme,
+  useBbsPreferences,
+} from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
 import {
   getOrCreateAnonymousToken,
@@ -75,6 +80,8 @@ export function BbsShell({
 }: BbsShellProps) {
   const router = useRouter();
   const { showToast } = useBbsToast();
+  const { theme, jpMode, setTheme, toggleJpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
 
   const scanlinesEnabled = useSyncExternalStore(
     subscribeScanlines,
@@ -147,7 +154,30 @@ export function BbsShell({
     localStorage.setItem(SCANLINE_STORAGE_KEY, next ? "on" : "off");
     window.dispatchEvent(new Event(SCANLINE_EVENT));
     showToast(
-      `CRT走査線フィルタ ${next ? "ON (有効)" : "OFF (解除)"}.`,
+      isJp
+        ? `CRT走査線フィルタ ${next ? "ON (有効)" : "OFF (解除)"}.`
+        : `CRT scanlines ${next ? "ENABLED" : "OFF"}.`,
+      "info"
+    );
+  };
+
+  const handleSelectTheme = (nextTheme: CrtTheme) => {
+    setTheme(nextTheme);
+    const label =
+      CRT_THEME_OPTIONS.find((item) => item.id === nextTheme)?.shortLabel ??
+      nextTheme.toUpperCase();
+    showToast(
+      isJp ? `表示テーマ変更: ${label}` : `CRT theme set to ${label}.`,
+      "info"
+    );
+  };
+
+  const handleToggleJp = () => {
+    const next = toggleJpMode();
+    showToast(
+      next === "jp"
+        ? "日本語BBSモード ON (JP+)"
+        : "English BBS mode ON (Minimal JP)",
       "info"
     );
   };
@@ -201,31 +231,82 @@ export function BbsShell({
         >
           <div className="flex items-center gap-3">
             <span className="border border-phosphor bg-crtblack px-2 py-0.5 font-bold uppercase text-phosphor">
-              [ 接続中 // ONLINE ]
+              {isJp ? "[ 接続中 // ONLINE ]" : "[ ONLINE ]"}
             </span>
             <span className="uppercase text-emerald">
-              2400bps · 第壱電算室 NODE-01
+              {isJp
+                ? "2400bps · 第壱電算室 NODE-01"
+                : "2400 BAUD · BBS NODE-01"}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs uppercase">
-            <span className="hidden text-emerald sm:inline">{clock.short}</span>
-            <span className="hidden text-forest sm:inline">|</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] uppercase">
+            <span className="mr-1 hidden text-emerald md:inline">
+              {clock.short}
+            </span>
+
+            {/* 3 CRT Theme Switcher */}
+            <div
+              role="group"
+              aria-label="CRT color theme"
+              className="flex items-center border border-dimborder bg-crtblack"
+            >
+              {CRT_THEME_OPTIONS.map((opt) => {
+                const active = theme === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectTheme(opt.id)}
+                    className={`btn-term px-1.5 py-0.5 font-bold uppercase ${
+                      active
+                        ? "bg-phosphor text-crtblack"
+                        : "bg-crtblack text-emerald"
+                    }`}
+                    title={`Switch CRT theme to ${opt.shortLabel}`}
+                  >
+                    {isJp ? opt.jpLabel : opt.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Japanese Density Toggle */}
             <button
               type="button"
-              onClick={openTour}
-              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 text-[11px] font-bold uppercase text-phosphor"
-              title="Open website walkthrough"
+              aria-pressed={isJp}
+              onClick={handleToggleJp}
+              className={`btn-term border px-2 py-0.5 font-bold uppercase ${
+                isJp
+                  ? "border-phosphor bg-crtblack text-phosphor"
+                  : "border-dimborder bg-crtblack text-emerald"
+              }`}
+              title="Toggle Japanese BBS styling density"
             >
-              [ ? 案内 / TOUR ]
+              {isJp ? "JP: ON" : "JP: OFF"}
             </button>
+
+            {/* CRT Scanline Toggle */}
             <button
               type="button"
               onClick={toggleScanlines}
-              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 text-[11px] font-bold uppercase text-phosphor"
+              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 font-bold uppercase text-phosphor"
               title="Toggle CRT Scanline Overlay"
             >
-              {`走査線: ${scanlinesEnabled ? "ON" : "OFF"}`}
+              {isJp
+                ? `走査線:${scanlinesEnabled ? "ON" : "OFF"}`
+                : `SCAN:${scanlinesEnabled ? "ON" : "OFF"}`}
+            </button>
+
+            {/* Replay Tour */}
+            <button
+              type="button"
+              onClick={openTour}
+              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 font-bold uppercase text-phosphor"
+              title="Open website walkthrough"
+            >
+              {isJp ? "[ ? 案内 ]" : "[ ? TOUR ]"}
             </button>
           </div>
         </div>
@@ -233,12 +314,14 @@ export function BbsShell({
         {/* Crisp Terminal Masthead Banner */}
         <div className="mx-auto max-w-4xl px-4 pb-5 pt-4">
           <div
-            className={`border border-phosphor bg-crtblack px-4 py-6 text-center sm:px-6 sm:py-7 ${zoneHighlight(
+            className={`bg-crtblack px-4 py-5 text-center sm:px-6 sm:py-6 ${zoneHighlight(
               "masthead"
             )}`}
           >
             <div className="text-[11px] tracking-[0.2em] text-emerald sm:text-xs">
-              【 匿名電子掲示板 · BBS NODE 01 · EST. 2026 】
+              {isJp
+                ? "【 匿名電子掲示板 · BBS NODE 01 · EST. 2026 】"
+                : "ANONYMOUS BBS NODE 01 · EST. 2026"}
             </div>
 
             <Link
@@ -249,7 +332,9 @@ export function BbsShell({
             </Link>
 
             <div className="mx-auto max-w-2xl text-xs text-emerald sm:text-sm">
-              &quot;Speak freely.&quot; — 誰にも知られずに、本音を記せ。{" "}
+              {isJp
+                ? '"Speak freely." — 誰にも知られずに、本音を記せ。'
+                : '"Speak freely. Nobody needs to know it\'s you."'}{" "}
               <span className="bbs-cursor text-phosphor">_</span>
             </div>
           </div>
@@ -260,20 +345,22 @@ export function BbsShell({
             className={`mt-4 bg-crtblack ${zoneHighlight("nav")}`}
           >
             <div className="mb-2 text-[11px] uppercase tracking-wider text-emerald">
-              コマンド選択 [1-4] // MAIN MENU:
+              {isJp
+                ? "コマンド選択 [1-4] // MAIN MENU:"
+                : "MAIN MENU - ENTER SELECTION [1-4] OR CLICK COMMAND:"}
             </div>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4">
               <Link href="/" className={navClass("home")}>
-                [1] 進行中 · ACTIVE
+                {isJp ? "[1] 進行中 · ACTIVE" : "[1] ACTIVE_TOPICS"}
               </Link>
               <Link href="/topics" className={navClass("archive")}>
-                [2] 書庫 · ARCHIVES
+                {isJp ? "[2] 書庫 · ARCHIVES" : "[2] ALL_ARCHIVES"}
               </Link>
               <Link href="/topics/weekly" className={navClass("qotw")}>
-                [3] ★ 今週の議題
+                {isJp ? "[3] ★ 今週の議題" : "[3] * WEEKLY_PROMPT"}
               </Link>
               <Link href="/admin" className={navClass("admin", true)}>
-                <span>[4] 管理室 · SYSOP</span>
+                <span>{isJp ? "[4] 管理室 · SYSOP" : "[4] SYSOP_ADMIN"}</span>
                 {reportBadgeSlot}
               </Link>
             </div>
@@ -299,27 +386,49 @@ export function BbsShell({
         <div className="mx-auto max-w-4xl px-4 py-4">
           <div className="mb-3 border border-forest bg-crtblack p-3 text-xs leading-relaxed text-emerald">
             <span className="font-bold text-phosphor">
-              [匿名規定 {"//"} PRIVACY PROTOCOL]:
+              {isJp
+                ? "[匿名規定 // PRIVACY PROTOCOL]:"
+                : "[PRIVACY PROTOCOL]:"}
             </span>{" "}
-            登録不要・IP非公開 (NO ACCOUNTS / NO PUBLIC IP LOGS). ローカル識別子{" "}
-            <code className="border border-forest bg-crtblack px-1 text-phosphor">
-              {anonToken}
-            </code>{" "}
-            は重複投票防止にのみ使用され、投稿文はすべてサニタイズされます。
+            {isJp ? (
+              <>
+                登録不要・IP非公開 (NO ACCOUNTS / NO PUBLIC IP LOGS).
+                ローカル識別子{" "}
+                <code className="border border-forest bg-crtblack px-1 text-phosphor">
+                  {anonToken}
+                </code>{" "}
+                は重複投票防止にのみ使用され、投稿文はすべてサニタイズされます。
+              </>
+            ) : (
+              <>
+                NO ACCOUNTS. NO PROFILES. NO IP ADDRESSES LOGGED PUBLICLY. A
+                volatile local session hash (
+                <code className="border border-forest bg-crtblack px-1 text-phosphor">
+                  {anonToken}
+                </code>
+                ) prevents duplicate reaction votes. All incoming text is
+                sanitized against script injection.
+              </>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-forest pt-2.5 font-mono text-xs text-phosphor">
             <div>
-              投稿者: <span className="font-bold">名無しさん (ANON)</span>
+              {isJp ? "投稿者: " : "User: "}
+              <span className="font-bold">
+                {isJp ? "名無しさん (ANON)" : "ANONYMOUS"}
+              </span>
             </div>
             <div>
-              回線: <span className="font-bold">NODE-01</span>
+              {isJp ? "回線: " : "Nodes: "}
+              <span className="font-bold">{isJp ? "NODE-01" : "1"}</span>
             </div>
             <div>
-              認証: <span className="font-bold">不要 (NONE)</span>
+              {isJp ? "認証: " : "Auth: "}
+              <span className="font-bold">{isJp ? "不要 (NONE)" : "NONE"}</span>
             </div>
             <div>
-              2400bps · <span>{clock.full}</span>{" "}
+              {isJp ? "2400bps" : "2400 BAUD"} · <span>{clock.full}</span>{" "}
               <span className="bbs-cursor">█</span>
             </div>
           </div>

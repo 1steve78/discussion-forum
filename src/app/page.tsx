@@ -2,10 +2,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BbsPageLayout } from "@/components/bbs/bbs-page-layout";
+import { BbsText } from "@/components/bbs/preferences-provider";
 import { QotwBanner } from "@/components/topics/qotw-banner";
 import { TopicCard } from "@/components/topics/topic-card";
 import { TopicListSkeleton } from "@/components/topics/topic-list-skeleton";
-import { getHomeBoardData } from "@/lib/data/topics";
+import {
+  getHomeBoardData,
+} from "@/lib/data/topics";
 
 async function ActiveMessageBase() {
   await connection();
@@ -21,27 +24,45 @@ async function ActiveMessageBase() {
         <div className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-phosphor pb-2">
           <div>
             <span className="block text-[11px] uppercase tracking-widest text-emerald">
-              DIRECTORY {"//"} /匿名掲示板/進行中
+              <BbsText
+                jp="DIRECTORY // /匿名掲示板/進行中"
+                en="DIRECTORY // /MESSAGE_BASE/ACTIVE"
+              />
             </span>
             <h2
               id="current-discussions-heading"
               className="font-vt text-2xl uppercase tracking-wider text-phosphor sm:text-3xl"
             >
-              ■ 現在の議論 · CURRENT DISCUSSIONS
+              <BbsText
+                jp="■ 現在の議論 · CURRENT DISCUSSIONS"
+                en="CURRENT DISCUSSIONS"
+              />
             </h2>
           </div>
           <span className="text-xs text-emerald">
-            [{activeTopics.length} 進行中]
+            [{activeTopics.length}{" "}
+            <BbsText
+              jp="進行中"
+              en={`ACTIVE THREAD${activeTopics.length === 1 ? "" : "S"}`}
+            />
+            ]
           </span>
         </div>
 
         {activeTopics.length === 0 ? (
           <div className="border border-dashed border-dimborder bg-crtblack p-8 text-center">
             <p className="mb-2 text-sm font-bold uppercase text-phosphor">
-              &gt; 書き込みバッファ空 // MESSAGE BASE EMPTY
+              &gt;{" "}
+              <BbsText
+                jp="書き込みバッファ空 // MESSAGE BASE EMPTY"
+                en="MESSAGE BASE BUFFER EMPTY"
+              />
             </p>
             <p className="mb-4 text-xs text-emerald">
-              現在公開中のスレッドはありません。管理室から新規スレッドを作成できます。
+              <BbsText
+                jp="現在公開中のスレッドはありません。管理室から新規スレッドを作成できます。"
+                en="No active topics have been broadcasted to BBS Node 01 yet."
+              />
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               {totalTopicCount > 0 && (
@@ -49,14 +70,20 @@ async function ActiveMessageBase() {
                   href="/topics"
                   className="btn-term border border-phosphor bg-crtblack px-4 py-2 text-xs font-bold uppercase text-phosphor"
                 >
-                  [ 過去ログ一覧 ({totalTopicCount}) -&gt; ]
+                  <BbsText
+                    jp={`[ 過去ログ一覧 (${totalTopicCount}) -> ]`}
+                    en={`[ VIEW ARCHIVES (${totalTopicCount}) -> ]`}
+                  />
                 </Link>
               )}
               <Link
                 href="/admin"
                 className="btn-term border border-dimborder bg-crtblack px-4 py-2 text-xs font-bold uppercase text-emerald"
               >
-                [ 管理室へ · SYSOP -&gt; ]
+                <BbsText
+                  jp="[ 管理室へ · SYSOP -> ]"
+                  en="[ SYSOP CONSOLE -> ]"
+                />
               </Link>
             </div>
           </div>
@@ -70,13 +97,20 @@ async function ActiveMessageBase() {
 
         <div className="mt-8 border border-dashed border-dimborder bg-crtblack p-4 text-center">
           <p className="mb-2.5 text-xs text-emerald sm:text-sm">
-            &gt; 過去ログ・締切済みのスレッドを閲覧しますか？
+            &gt;{" "}
+            <BbsText
+              jp="過去ログ・締切済みのスレッドを閲覧しますか？"
+              en="Query historical message boards or locked weekly threads?"
+            />
           </p>
           <Link
             href="/topics"
             className="btn-term inline-block border border-phosphor bg-crtblack px-4 py-2 text-xs font-bold uppercase text-phosphor"
           >
-            [ 書庫・全スレッド一覧 ({totalTopicCount}) -&gt; ]
+            <BbsText
+              jp={`[ 書庫・全スレッド一覧 (${totalTopicCount}) -> ]`}
+              en={`[ ACCESS ALL ARCHIVES (${totalTopicCount}) -> ]`}
+            />
           </Link>
         </div>
       </section>

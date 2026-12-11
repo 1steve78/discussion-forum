@@ -1,8 +1,15 @@
+import { BbsText } from "@/components/bbs/preferences-provider";
+
 export function TopicListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="space-y-4" aria-label="Loading message base">
       <div className="border border-dimborder bg-crtblack p-3 text-xs uppercase text-emerald">
-        &gt; 通信中... READING MESSAGE_BASE BUFFER... <span className="bbs-cursor">_</span>
+        &gt;{" "}
+        <BbsText
+          jp="通信中... READING MESSAGE_BASE BUFFER..."
+          en="READING MESSAGE_BASE BUFFER..."
+        />{" "}
+        <span className="bbs-cursor">_</span>
       </div>
       {Array.from({ length: count }).map((_, index) => (
         <div

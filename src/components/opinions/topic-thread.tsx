@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
 import { OpinionCard } from "@/components/opinions/opinion-card";
 import { OpinionComposer } from "@/components/opinions/opinion-composer";
@@ -153,6 +154,8 @@ export function TopicThread({
 }: TopicThreadProps) {
   const router = useRouter();
   const { showToast } = useBbsToast();
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
   const [opinions, setOpinions] =
     useState<OpinionWithReactions[]>(initialOpinions);
   const [reportTarget, setReportTarget] = useState<{
@@ -331,17 +334,21 @@ export function TopicThread({
 
       <div className="mb-4 flex items-center justify-between border-b border-phosphor pb-2">
         <h3 className="text-xs font-bold uppercase text-phosphor sm:text-sm">
-          ■ 投稿一覧 · LOGGED TRANSMISSIONS ({opinions.length})
+          {isJp
+            ? `■ 投稿一覧 · LOGGED TRANSMISSIONS (${opinions.length})`
+            : `LOGGED TRANSMISSIONS (${opinions.length})`}
         </h3>
         <span className="hidden text-xs uppercase text-emerald sm:inline">
-          順: 新着 (LIFO)
+          {isJp ? "順: 新着 (LIFO)" : "ORDER: LIFO (NEWEST)"}
         </span>
       </div>
 
       {opinions.length === 0 ? (
         <div className="border border-dashed border-dimborder bg-crtblack p-8 text-center">
           <p className="text-sm text-emerald">
-            &gt; 書き込みはまだありません。最初の投稿を残してください。
+            {isJp
+              ? "> 書き込みはまだありません。最初の投稿を残してください。"
+              : "> EMPTY MESSAGE BUFFER. BE THE FIRST TO TRANSMIT."}
           </p>
         </div>
       ) : (

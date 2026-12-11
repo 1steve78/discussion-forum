@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BbsText } from "@/components/bbs/preferences-provider";
 import { formatExpiresLabel, formatStartedLabel } from "@/lib/format-time";
 import type { TopicWithCount } from "@/types/database";
 
@@ -36,11 +37,15 @@ export function TopicCard({
                 : "border-phosphor text-phosphor"
             }`}
           >
-            {isClosed ? "[CLOSED · 締切]" : "[OPEN · 公開]"}
+            {isClosed ? (
+              <BbsText jp="[CLOSED · 締切]" en="[CLOSED]" />
+            ) : (
+              <BbsText jp="[OPEN · 公開]" en="[OPEN]" />
+            )}
           </span>
           {topic.isFeatured && (
             <span className="text-[11px] font-bold uppercase text-crtamber">
-              [★ 注目スレッド]
+              <BbsText jp="[★ 注目スレッド]" en="[* FEATURED_PROMPT]" />
             </span>
           )}
         </div>
@@ -62,10 +67,16 @@ export function TopicCard({
         <span className="text-xs text-phosphor sm:text-sm">
           <strong>{topic.opinionCount}</strong>{" "}
           {isClosed ? (
-            <>件の保存記録 · archived</>
+            <BbsText
+              jp="件の保存記録 · archived"
+              en={`archived slip${topic.opinionCount === 1 ? "" : "s"}`}
+            />
           ) : (
             <>
-              件の投稿 ·{" "}
+              <BbsText
+                jp="件の投稿 · "
+                en={`anonymous opinion${topic.opinionCount === 1 ? "" : "s"} · `}
+              />
               <span className="text-emerald">{startedLabel}</span>
             </>
           )}
@@ -75,7 +86,11 @@ export function TopicCard({
           href={`/topics/${topic.id}`}
           className="btn-term border border-phosphor bg-crtblack px-3.5 py-1.5 text-xs font-bold uppercase text-phosphor"
         >
-          {isClosed ? "[ 閲覧 · READ -> ]" : "[ 入室 · ENTER -> ]"}
+          {isClosed ? (
+            <BbsText jp="[ 閲覧 · READ -> ]" en="[ READ LOGS -> ]" />
+          ) : (
+            <BbsText jp="[ 入室 · ENTER -> ]" en="[ ENTER DISCUSSION -> ]" />
+          )}
         </Link>
       </div>
     </article>

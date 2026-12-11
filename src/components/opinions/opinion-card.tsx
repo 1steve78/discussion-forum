@@ -1,16 +1,18 @@
 "use client";
 
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 import type { ReactionType } from "@/db/schema";
 import { formatRelativeTime } from "@/lib/format-time";
 import type { OpinionWithReactions } from "@/types/database";
 
 const REACTION_BUTTONS: ReadonlyArray<{
   type: ReactionType;
-  label: string;
+  labelJp: string;
+  labelEn: string;
 }> = [
-  { type: "relate", label: "+1 共感 · RELATE" },
-  { type: "real", label: "! 本音 · REAL" },
-  { type: "deep", label: "? 深い · DEEP" },
+  { type: "relate", labelJp: "+1 共感 · RELATE", labelEn: "+1 RELATE" },
+  { type: "real", labelJp: "! 本音 · REAL", labelEn: "! REAL" },
+  { type: "deep", labelJp: "? 深い · DEEP", labelEn: "? DEEP" },
 ];
 
 interface OpinionCardProps {
@@ -30,6 +32,9 @@ export function OpinionCard({
   onToggleReaction,
   onOpenReport,
 }: OpinionCardProps) {
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
+
   return (
     <article className="border border-dimborder bg-crtblack p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-forest pb-2 text-xs text-emerald">
@@ -54,7 +59,13 @@ export function OpinionCard({
           }`}
           title="Flag inappropriate content for SysOp review"
         >
-          {isReported ? "[! 通報済 / FLAGGED]" : "[通報 / REPORT]"}
+          {isReported
+            ? isJp
+              ? "[! 通報済 / FLAGGED]"
+              : "[! FLAGGED]"
+            : isJp
+              ? "[通報 / REPORT]"
+              : "[REPORT]"}
         </button>
       </div>
 
@@ -66,6 +77,7 @@ export function OpinionCard({
         {REACTION_BUTTONS.map((btn) => {
           const active = Boolean(userReactions[btn.type]);
           const count = opinion.reactionCounts[btn.type];
+          const label = isJp ? btn.labelJp : btn.labelEn;
           return (
             <button
               key={btn.type}
@@ -78,7 +90,7 @@ export function OpinionCard({
                   : "border-dimborder bg-crtblack text-phosphor"
               }`}
             >
-              {`[${btn.label} · ${count}]`}
+              {`[${label} · ${count}]`}
             </button>
           );
         })}

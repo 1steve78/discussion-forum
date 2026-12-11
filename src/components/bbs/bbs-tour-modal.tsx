@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 
 export type TourFocusZone = "masthead" | "nav" | "main" | "footer" | "topbar";
 
@@ -9,8 +10,10 @@ interface TourStep {
   zone: TourFocusZone;
   titleJp: string;
   titleEn: string;
-  summary: string;
-  bullets: readonly string[];
+  summaryJp: string;
+  summaryEn: string;
+  bulletsJp: readonly string[];
+  bulletsEn: readonly string[];
 }
 
 export const TOUR_STEPS: readonly TourStep[] = [
@@ -18,13 +21,20 @@ export const TOUR_STEPS: readonly TourStep[] = [
     code: "01",
     zone: "masthead",
     titleJp: "ようこそ · Paglus匿名へ",
-    titleEn: "WELCOME TO BBS NODE 01",
-    summary:
-      "Paglus匿名は登録不要の匿名掲示板です。No accounts, no profiles, and no social clout—just open topics and unfiltered conversation.",
-    bullets: [
-      "NO REGISTRATION: Anyone can read and join discussions immediately.",
-      "ANONYMOUS TOKEN: A local browser hash (shown in the footer) prevents duplicate votes without tracking your identity.",
-      "PLAIN-TEXT SAFE: All posts are sanitized against HTML and script injection.",
+    titleEn: "WELCOME TO Paglus匿名 (BBS NODE 01)",
+    summaryJp:
+      "Paglus匿名は登録不要の匿名掲示板です。アカウントもプロフィールもありません。話題と本音だけの空間です。",
+    summaryEn:
+      "Paglus匿名 is an account-free anonymous bulletin board. No profiles, no social graph—just open topics and unfiltered thoughts.",
+    bulletsJp: [
+      "登録不要 (NO REGISTRATION): ログインなしで閲覧・投稿できます。",
+      "匿名トークン (ANONYMOUS TOKEN): ブラウザ内の識別子が重複投票のみを防止します。",
+      "安全設計 (SANITIZED): すべての投稿文はHTML・スクリプト除去済みで表示されます。",
+    ],
+    bulletsEn: [
+      "NO REGISTRATION: Anyone can browse and join discussions immediately.",
+      "ANONYMOUS TOKEN: A local browser hash (shown in the footer) prevents duplicate votes without tracking identity.",
+      "PLAIN-TEXT SAFE: All submissions are sanitized against HTML and script injection.",
     ],
   },
   {
@@ -32,13 +42,21 @@ export const TOUR_STEPS: readonly TourStep[] = [
     zone: "nav",
     titleJp: "案内 · コマンド操作 [1-4]",
     titleEn: "MAIN MENU & KEYBOARD SHORTCUTS",
-    summary:
-      "Navigate the entire board by clicking the menu bar above or pressing keys [1] through [4] on your keyboard.",
-    bullets: [
-      "[1] 進行中 · ACTIVE (/): Current open discussions & the featured weekly prompt.",
-      "[2] 書庫 · ARCHIVES (/topics): Browse all topics and filter [OPEN] vs [CLOSED] threads.",
-      "[3] ★ 今週の議題 (/topics/weekly): Jump straight to the pinned Question of the Week.",
-      "[4] 管理室 · SYSOP (/admin): Passcode-protected console to broadcast, close, or moderate threads.",
+    summaryJp:
+      "上のメニューをクリックするか、キーボードの [1]〜[4] を押して各エリアへ移動できます。",
+    summaryEn:
+      "Navigate the entire site by clicking the menu bar above or pressing keys [1] through [4] on your keyboard.",
+    bulletsJp: [
+      "[1] 進行中 · ACTIVE (/): 公開中のスレッド一覧と今週の議題。",
+      "[2] 書庫 · ARCHIVES (/topics): 公開中・締切済みの全スレッドを検索。",
+      "[3] ★ 今週の議題 (/topics/weekly): 注目の討論トピックへ直接移動。",
+      "[4] 管理室 · SYSOP (/admin): 管理者専用のトピック作成・締切・通報審査室。",
+    ],
+    bulletsEn: [
+      "[1] ACTIVE_TOPICS (/): Open discussions and the featured weekly prompt.",
+      "[2] ALL_ARCHIVES (/topics): Browse every topic and filter [OPEN] vs [CLOSED] threads.",
+      "[3] * WEEKLY_PROMPT (/topics/weekly): Jump straight to the pinned Question of the Week.",
+      "[4] SYSOP_ADMIN (/admin): Passcode-protected console to broadcast, close, or moderate topics.",
     ],
   },
   {
@@ -46,38 +64,59 @@ export const TOUR_STEPS: readonly TourStep[] = [
     zone: "main",
     titleJp: "通り名 · スレッド内固定ハンドル",
     titleEn: "CHOOSE A UNIFORM CALLSIGN",
-    summary:
-      "Open any active topic card to read confessions or post your own thoughts in the thread.",
-    bullets: [
-      "PICK A HANDLE: Before posting in a topic, choose a 通り名 / Callsign (English or Japanese, e.g., NIGHT_OWL or 夜の梟).",
-      "STAYS UNIFORM: Once you post in a topic, your callsign locks for that thread so others can follow your replies consistently.",
-      "NO IMPERSONATION: Two different visitors cannot claim the same callsign inside the same topic.",
+    summaryJp:
+      "スレッドを開いて自分の意見を投稿する際、最初に「通り名 / Callsign」を決めます。",
+    summaryEn:
+      "Open any active topic card to read slips or transmit your own response in the thread.",
+    bulletsJp: [
+      "通り名設定 (PICK HANDLE): 日本語・英語どちらでも 2〜24 文字で設定可能。",
+      "スレッド内固定 (UNIFORM): 一度投稿すると、そのスレッド内では同じ名前が自動固定されます。",
+      "なりすまし防止: 同じスレッド内で他の人が使っている名前は重複取得できません。",
+    ],
+    bulletsEn: [
+      "PICK A HANDLE: Choose a callsign (2-24 chars, English or Japanese, e.g., NIGHT_OWL).",
+      "STAYS UNIFORM: Once posted, your callsign locks for that thread so readers can follow your replies consistently.",
+      "NO IMPERSONATION: Two different visitors cannot claim the same callsign inside the same thread.",
     ],
   },
   {
     code: "04",
     zone: "footer",
-    titleJp: "共感と安全 · REACTIONS & REPORTING",
-    titleEn: "REACT, REPORT & PRIVACY PROTOCOL",
-    summary:
-      "Engage with transmissions without creating a profile, while keeping the message base clean.",
-    bullets: [
-      "REACTIONS: Toggle [+1 共感 · RELATE], [! 本音 · REAL], or [? 深い · DEEP] once per slip via your local token.",
-      "REPORTING: Click [通報 / REPORT] on abusive, doxxing, or spam posts to send them to the SysOp moderation queue.",
-      "RATE LIMITS: Per-topic limits (5s cooldown, max 3 msgs/min per topic) prevent flood spam.",
+    titleJp: "共感と安全 · REACTIONS & SAFETY",
+    titleEn: "REACTIONS, REPORTING & RATE LIMITS",
+    summaryJp:
+      "アカウントなしでリアクションを送り、不適切な投稿は管理室へ通報できます。",
+    summaryEn:
+      "React to transmissions without an account, while keeping the board clean with reporting and spam protection.",
+    bulletsJp: [
+      "リアクション: [+1 共感] / [! 本音] / [? 深い] を各投稿につき1回ずつ切替可能。",
+      "通報機能: 荒らし・個人情報晒しは [通報] ボタンから管理室キューへ送信。",
+      "連投制限: スレッドごとに5秒待機・1分あたり3件までの制限でスパムを防止。",
+    ],
+    bulletsEn: [
+      "REACTIONS: Toggle [+1 RELATE], [! REAL], or [? DEEP] once per slip via your local token.",
+      "REPORTING: Click [REPORT] on spam, doxxing, or abuse to route it to the SysOp queue.",
+      "RATE LIMITS: Per-topic limits (5s cooldown, max 3 msgs/min per topic) stop flood spam.",
     ],
   },
   {
     code: "05",
     zone: "topbar",
-    titleJp: "端末設定 · CRT TERMINAL CONTROLS",
-    titleEn: "CUSTOMIZE YOUR TERMINAL",
-    summary:
-      "Adjust display preferences in the top bar or reopen this walkthrough anytime.",
-    bullets: [
-      "SCANLINES: Toggle [走査線 / SCANLINES: ON/OFF] in the top-right bar to switch CRT scanlines on or off.",
-      "REPLAY TOUR: Click [ ? 案内 / TOUR ] in the top bar whenever you want to revisit this guide.",
-      "READY: Press [ESC] or click below to enter Paglus匿名.",
+    titleJp: "端末設定 · THEME, JP & CRT CONTROLS",
+    titleEn: "THEMES, LANGUAGE & CRT CONTROLS",
+    summaryJp:
+      "上部のコントロールバーから、画面配色・日本語表記の量・走査線をいつでも変更できます。",
+    summaryEn:
+      "Customize your CRT color theme, Japanese styling density, and scanlines anytime from the top control bar.",
+    bulletsJp: [
+      "配色テーマ (THEMES): [GREEN] 緑P31 / [AMBER] 琥珀P3 / [CYAN] 蒼98 の3種を切替可能。",
+      "日本語表示 (JP: ON/OFF): 日本語アクセント多め (JP: ON) と英語中心 (JP: OFF) を即時切替。",
+      "走査線 & 案内: 走査線ON/OFFや [? 案内] ボタンでいつでもこのガイドを再表示できます。",
+    ],
+    bulletsEn: [
+      "CRT THEMES: Switch instantly between [GREEN] P31, [AMBER] P3, and [CYAN] PC-98.",
+      "JAPANESE DENSITY: Toggle [JP: ON / OFF] to switch between full Japanese BBS flavor and clean English.",
+      "SCANLINES & TOUR: Toggle CRT scanlines or click [? TOUR] anytime to replay this guide.",
     ],
   },
 ];
@@ -95,11 +134,13 @@ export function BbsTourModal({
   onStepZoneChange,
   onClose,
 }: BbsTourModalProps) {
+  const { jpMode } = useBbsPreferences();
   const [stepIndex, setStepIndex] = useState(0);
 
   const currentStep = TOUR_STEPS[stepIndex] ?? TOUR_STEPS[0];
   const isFirst = stepIndex === 0;
   const isLast = stepIndex === TOUR_STEPS.length - 1;
+  const isJp = jpMode === "jp";
 
   useEffect(() => {
     if (!open) {
@@ -136,6 +177,8 @@ export function BbsTourModal({
     idx <= stepIndex ? "■" : "□"
   ).join("");
 
+  const bullets = isJp ? currentStep.bulletsJp : currentStep.bulletsEn;
+
   return (
     <>
       <div
@@ -150,111 +193,115 @@ export function BbsTourModal({
         className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4"
       >
         <div className="pointer-events-auto w-full max-w-xl border border-phosphor bg-crtblack p-5 sm:p-6">
-        {/* Tour Header */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dimborder pb-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase text-phosphor">
-            <span className="border border-phosphor bg-phosphor px-1.5 py-0.5 text-crtblack">
-              GUIDE {currentStep.code}/{String(TOUR_STEPS.length).padStart(2, "0")}
-            </span>
-            <span>[{progressCells}]</span>
-          </div>
+          {/* Tour Header */}
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-dimborder pb-3">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase text-phosphor">
+              <span className="border border-phosphor bg-phosphor px-1.5 py-0.5 text-crtblack">
+                GUIDE {currentStep.code}/{String(TOUR_STEPS.length).padStart(2, "0")}
+              </span>
+              <span>[{progressCells}]</span>
+            </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 text-xs font-bold uppercase text-emerald"
-          >
-            [ SKIP / ESC ]
-          </button>
-        </div>
-
-        {/* Step Title */}
-        <div className="mb-1 text-xs uppercase tracking-wider text-emerald">
-          {currentStep.titleJp}
-        </div>
-        <h2
-          id="bbs-tour-heading"
-          className="mb-3 font-vt text-3xl uppercase tracking-wide text-phosphor"
-        >
-          {currentStep.titleEn}
-        </h2>
-
-        <p className="mb-4 text-xs leading-relaxed text-phosphor sm:text-sm">
-          &gt; {currentStep.summary}
-        </p>
-
-        {/* Step Details Box */}
-        <ul className="mb-4 space-y-2 border border-forest bg-crtblack p-3.5 text-xs leading-relaxed text-emerald">
-          {currentStep.bullets.map((line) => (
-            <li key={line} className="flex items-start gap-2">
-              <span className="shrink-0 font-bold text-phosphor">*</span>
-              <span>{line}</span>
-            </li>
-          ))}
-        </ul>
-
-        {/* Local Session Token Note on Step 1 / 4 */}
-        {(currentStep.code === "01" || currentStep.code === "04") && (
-          <div className="mb-4 border border-dashed border-forest px-3 py-2 text-[11px] text-emerald">
-            YOUR LOCAL SESSION ID:{" "}
-            <code className="text-phosphor">{anonToken}</code> (stored only in
-            this browser)
-          </div>
-        )}
-
-        {/* Tour Step Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-forest pt-3">
-          <button
-            type="button"
-            disabled={isFirst}
-            onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
-            className="btn-term border border-dimborder bg-crtblack px-3 py-1.5 text-xs font-bold uppercase text-phosphor disabled:opacity-40"
-          >
-            [ &lt;- BACK ]
-          </button>
-
-          <div className="flex items-center gap-1.5">
-            {TOUR_STEPS.map((step, idx) => (
-              <button
-                key={step.code}
-                type="button"
-                aria-label={`Jump to tour step ${step.code}`}
-                onClick={() => setStepIndex(idx)}
-                className={`border px-2 py-0.5 text-[11px] font-bold ${
-                  idx === stepIndex
-                    ? "border-phosphor bg-phosphor text-crtblack"
-                    : "border-forest bg-crtblack text-emerald"
-                }`}
-              >
-                {step.code}
-              </button>
-            ))}
-          </div>
-
-          {isLast ? (
             <button
               type="button"
               onClick={onClose}
-              className="btn-term border border-phosphor bg-phosphor px-4 py-1.5 text-xs font-bold uppercase text-crtblack"
+              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 text-xs font-bold uppercase text-emerald"
             >
-              [ 完了 · ENTER BOARD -&gt; ]
+              [ SKIP / ESC ]
             </button>
-          ) : (
+          </div>
+
+          {/* Step Title */}
+          {isJp && (
+            <div className="mb-1 text-xs uppercase tracking-wider text-emerald">
+              {currentStep.titleJp}
+            </div>
+          )}
+          <h2
+            id="bbs-tour-heading"
+            className="mb-3 font-vt text-3xl uppercase tracking-wide text-phosphor"
+          >
+            {currentStep.titleEn}
+          </h2>
+
+          <p className="mb-4 text-xs leading-relaxed text-phosphor sm:text-sm">
+            &gt; {isJp ? currentStep.summaryJp : currentStep.summaryEn}
+          </p>
+
+          {/* Step Details Box */}
+          <ul className="mb-4 space-y-2 border border-forest bg-crtblack p-3.5 text-xs leading-relaxed text-emerald">
+            {bullets.map((line) => (
+              <li key={line} className="flex items-start gap-2">
+                <span className="shrink-0 font-bold text-phosphor">*</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Local Session Token Note on Step 1 / 4 */}
+          {(currentStep.code === "01" || currentStep.code === "04") && (
+            <div className="mb-4 border border-dashed border-forest px-3 py-2 text-[11px] text-emerald">
+              {isJp ? "ローカル識別子: " : "YOUR LOCAL SESSION ID: "}
+              <code className="text-phosphor">{anonToken}</code>{" "}
+              {isJp
+                ? "(このブラウザ内のみに保存)"
+                : "(stored only in this browser)"}
+            </div>
+          )}
+
+          {/* Tour Step Navigation */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-forest pt-3">
             <button
               type="button"
-              onClick={() =>
-                setStepIndex((prev) =>
-                  Math.min(TOUR_STEPS.length - 1, prev + 1)
-                )
-              }
-              className="btn-term border border-phosphor bg-phosphor px-4 py-1.5 text-xs font-bold uppercase text-crtblack"
+              disabled={isFirst}
+              onClick={() => setStepIndex((prev) => Math.max(0, prev - 1))}
+              className="btn-term border border-dimborder bg-crtblack px-3 py-1.5 text-xs font-bold uppercase text-phosphor disabled:opacity-40"
             >
-              [ NEXT -&gt; ]
+              [ &lt;- BACK ]
             </button>
-          )}
+
+            <div className="flex items-center gap-1.5">
+              {TOUR_STEPS.map((step, idx) => (
+                <button
+                  key={step.code}
+                  type="button"
+                  aria-label={`Jump to tour step ${step.code}`}
+                  onClick={() => setStepIndex(idx)}
+                  className={`border px-2 py-0.5 text-[11px] font-bold ${
+                    idx === stepIndex
+                      ? "border-phosphor bg-phosphor text-crtblack"
+                      : "border-forest bg-crtblack text-emerald"
+                  }`}
+                >
+                  {step.code}
+                </button>
+              ))}
+            </div>
+
+            {isLast ? (
+              <button
+                type="button"
+                onClick={onClose}
+                className="btn-term border border-phosphor bg-phosphor px-4 py-1.5 text-xs font-bold uppercase text-crtblack"
+              >
+                {isJp ? "[ 完了 · ENTER BOARD -> ]" : "[ FINISH · ENTER -> ]"}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  setStepIndex((prev) =>
+                    Math.min(TOUR_STEPS.length - 1, prev + 1)
+                  )
+                }
+                className="btn-term border border-phosphor bg-phosphor px-4 py-1.5 text-xs font-bold uppercase text-crtblack"
+              >
+                [ NEXT -&gt; ]
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </div>
     </>
   );
 }

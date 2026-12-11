@@ -6,6 +6,7 @@ import { useState } from "react";
 import { BroadcastTopicForm } from "@/components/admin/broadcast-topic-form";
 import { ModerationQueuePanel } from "@/components/admin/moderation-queue-panel";
 import { TopicDirectoryControl } from "@/components/admin/topic-directory-control";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
 import type { Topic } from "@/db/schema";
 import type { ModerationQueueData } from "@/lib/data/moderation";
@@ -24,6 +25,8 @@ export function AdminConsole({
 }: AdminConsoleProps) {
   const router = useRouter();
   const { showToast } = useBbsToast();
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
   const [topics, setTopics] = useState<TopicWithCount[]>(initialTopics);
   const [queue, setQueue] = useState<ModerationQueueData>(initialQueue);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -183,10 +186,14 @@ export function AdminConsole({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-phosphor pb-3">
         <div>
           <span className="text-xs font-bold uppercase text-phosphor">
-            ● 管理者認証済 · ROOT SESSION ACTIVE
+            {isJp
+              ? "● 管理者認証済 · ROOT SESSION ACTIVE"
+              : "● ROOT SESSION ACTIVE (SYSOP)"}
           </span>
           <h2 className="font-vt text-3xl uppercase tracking-wider text-phosphor">
-            ■ 管理室 · SYSOP CONTROL CONSOLE
+            {isJp
+              ? "■ 管理室 · SYSOP CONTROL CONSOLE"
+              : "SYSOP CONTROL & MODERATION CONSOLE"}
           </h2>
         </div>
 
@@ -196,7 +203,13 @@ export function AdminConsole({
           onClick={handleLogout}
           className="btn-term-amber border border-crtamber bg-crtblack px-3 py-1.5 text-xs font-bold uppercase text-crtamber disabled:opacity-60"
         >
-          {loggingOut ? "[ 施錠中... ]" : "[ 施錠 · LOCK CONSOLE ]"}
+          {loggingOut
+            ? isJp
+              ? "[ 施錠中... ]"
+              : "[ LOCKING... ]"
+            : isJp
+              ? "[ 施錠 · LOCK CONSOLE ]"
+              : "[ LOCK CONSOLE ]"}
         </button>
       </div>
 

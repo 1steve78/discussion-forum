@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
 
 interface AdminLoginFormProps {
@@ -11,6 +12,8 @@ interface AdminLoginFormProps {
 export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
   const router = useRouter();
   const { showToast } = useBbsToast();
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
   const [passcode, setPasscode] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -54,9 +57,13 @@ export function AdminLoginForm({ isConfigured }: AdminLoginFormProps) {
       <div className="border border-phosphor bg-crtblack p-6">
         <div className="mb-4 flex items-center justify-between border-b border-phosphor pb-3">
           <span className="text-sm font-bold uppercase tracking-wider text-phosphor">
-            管理室 // SYSOP RESTRICTED ACCESS
+            {isJp
+              ? "管理室 // SYSOP RESTRICTED ACCESS"
+              : "SYSOP RESTRICTED ACCESS"}
           </span>
-          <span className="text-xs font-bold text-crtred">[施錠 / LOCKED]</span>
+          <span className="text-xs font-bold text-crtred">
+            {isJp ? "[施錠 / LOCKED]" : "[LOCKED]"}
+          </span>
         </div>
 
         <p className="mb-4 text-xs leading-relaxed text-emerald">

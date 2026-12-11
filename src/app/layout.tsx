@@ -6,6 +6,7 @@ import {
   Silkscreen,
   VT323,
 } from "next/font/google";
+import { PreferencesProvider } from "@/components/bbs/preferences-provider";
 import { ToastProvider } from "@/components/bbs/toast-provider";
 import "./globals.css";
 
@@ -53,7 +54,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-screen flex-col bg-crtblack text-phosphor selection:bg-phosphor selection:text-crtblack">
         <div className="crt-scanlines" aria-hidden="true" />
-        <ToastProvider>{children}</ToastProvider>
+        <PreferencesProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

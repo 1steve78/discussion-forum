@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { BbsPageLayout } from "@/components/bbs/bbs-page-layout";
+import { BbsText } from "@/components/bbs/preferences-provider";
 import { TopicThread } from "@/components/opinions/topic-thread";
 import { TopicListSkeleton } from "@/components/topics/topic-list-skeleton";
 import { getApprovedOpinionsForTopic } from "@/lib/data/opinions";
@@ -46,13 +47,16 @@ async function TopicDetailView({
           href="/"
           className="btn-term inline-block border border-dimborder bg-crtblack px-3 py-1.5 text-xs font-bold uppercase text-phosphor"
         >
-          [ &lt;- 目録へ戻る · DIRECTORY ]
+          <BbsText
+            jp="[ <- 目録へ戻る · DIRECTORY ]"
+            en="[ <- RETURN TO DIRECTORY ]"
+          />
         </Link>
         <Link
           href="/topics"
           className="btn-term inline-block border border-forest bg-crtblack px-3 py-1.5 text-xs uppercase text-emerald"
         >
-          [ 書庫 · ARCHIVES ]
+          <BbsText jp="[ 書庫 · ARCHIVES ]" en="[ ALL_ARCHIVES ]" />
         </Link>
       </div>
 
@@ -66,11 +70,18 @@ async function TopicDetailView({
                   : "border-phosphor text-phosphor"
               }`}
             >
-              {isClosed ? "[CLOSED · 締切]" : "[OPEN · 公開]"}
+              {isClosed ? (
+                <BbsText jp="[CLOSED · 締切]" en="[CLOSED]" />
+              ) : (
+                <BbsText jp="[OPEN · 公開]" en="[OPEN]" />
+              )}
             </span>
             {topic.isFeatured && (
               <span className="border border-phosphor bg-crtblack px-2 py-0.5 text-[11px] font-bold text-phosphor">
-                ★ 今週の議題 // WEEKLY
+                <BbsText
+                  jp="★ 今週の議題 // WEEKLY"
+                  en="* QUESTION OF THE WEEK"
+                />
               </span>
             )}
           </div>

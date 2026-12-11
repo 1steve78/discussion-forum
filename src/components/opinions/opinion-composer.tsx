@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBbsPreferences } from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
 import { getOrCreateAnonymousToken } from "@/lib/anonymous-token";
 import type { OpinionWithReactions } from "@/types/database";
@@ -27,6 +28,8 @@ export function OpinionComposer({
   onOpinionCreated,
 }: OpinionComposerProps) {
   const { showToast } = useBbsToast();
+  const { jpMode } = useBbsPreferences();
+  const isJp = jpMode === "jp";
   const [draftHandle, setDraftHandle] = useState(defaultHandle);
   const [content, setContent] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -41,10 +44,14 @@ export function OpinionComposer({
     return (
       <div className="mb-8 border border-crtamber bg-crtblack p-5 text-center">
         <div className="mb-2 inline-block border border-crtamber bg-crtblack px-3 py-1 text-xs font-bold uppercase text-crtamber">
-          [!] 締切済 · THREAD LOCKED BY SYSOP [CLOSED]
+          {isJp
+            ? "[!] 締切済 · THREAD LOCKED BY SYSOP [CLOSED]"
+            : "[!] THREAD LOCKED BY SYSOP [CLOSED]"}
         </div>
         <p className="text-xs text-emerald sm:text-sm">
-          書き込みは停止されています。過去の匿名記録は下で閲覧できます。
+          {isJp
+            ? "書き込みは停止されています。過去の匿名記録は下で閲覧できます。"
+            : "Write access disabled for this topic. Existing anonymous transmissions remain readable below."}
         </p>
       </div>
     );
@@ -121,7 +128,9 @@ export function OpinionComposer({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-forest pb-2.5">
         <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-phosphor sm:text-sm">
           <span className="inline-block h-2 w-2 bg-phosphor" />
-          TRANSMIT ANONYMOUS CONFESSION {"//"} 匿名投稿
+          {isJp
+            ? "TRANSMIT ANONYMOUS CONFESSION // 匿名投稿"
+            : "TRANSMIT ANONYMOUS CONFESSION"}
         </span>
         <span className="text-[11px] uppercase text-emerald">
           NO_LOGIN {"//"} NO_IP_TRACE
@@ -149,15 +158,17 @@ export function OpinionComposer({
             htmlFor="callsign-input"
             className="font-bold uppercase text-phosphor"
           >
-            &gt; 通り名 / CALLSIGN:
+            {isJp ? "> 通り名 / CALLSIGN:" : "> CALLSIGN / HANDLE:"}
           </label>
           {lockedHandle ? (
             <span className="border border-phosphor bg-crtblack px-2 py-0.5 text-[11px] font-bold uppercase text-phosphor">
-              [固定済 / LOCKED]
+              {isJp ? "[固定済 / LOCKED]" : "[LOCKED FOR THIS TOPIC]"}
             </span>
           ) : (
             <span className="text-[11px] uppercase text-emerald">
-              スレッド内固定 · STAYS UNIFORM IN THREAD
+              {isJp
+                ? "スレッド内固定 · STAYS UNIFORM IN THREAD"
+                : "STAYS UNIFORM ACROSS ALL YOUR POSTS HERE"}
             </span>
           )}
         </div>
@@ -170,7 +181,11 @@ export function OpinionComposer({
           disabled={submitting}
           value={activeHandleValue}
           onChange={(e) => setDraftHandle(e.target.value)}
-          placeholder="例: 夜の梟 / NIGHT_OWL (2-24 chars, locked once posted)"
+          placeholder={
+            isJp
+              ? "例: 夜の梟 / NIGHT_OWL (2-24文字、投稿後固定)"
+              : "e.g., NIGHT_OWL (2-24 chars, locked once posted)"
+          }
           className={`w-full border bg-crtblack px-3 py-2 font-mono text-xs sm:text-sm focus:outline-none ${
             lockedHandle
               ? "cursor-not-allowed border-phosphor text-phosphor"
@@ -190,7 +205,11 @@ export function OpinionComposer({
         value={content}
         disabled={submitting}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="> ここに本音を書き込む... (投稿後、通り名はこのスレッド内で固定されます)"
+        placeholder={
+          isJp
+            ? "> ここに本音を書き込む... (投稿後、通り名はこのスレッド内で固定されます)"
+            : "> ENTER YOUR CONFESSION... (Your callsign stays uniform inside this thread)"
+        }
         className="mb-3 w-full resize-y border border-dimborder bg-crtblack p-3.5 font-mono text-xs text-phosphor placeholder:text-emerald/60 focus:border-phosphor focus:outline-none sm:text-sm"
       />
 
@@ -207,7 +226,13 @@ export function OpinionComposer({
           disabled={submitting}
           className="btn-term border border-phosphor bg-phosphor px-5 py-2 text-xs font-bold uppercase text-crtblack disabled:opacity-60 sm:text-sm"
         >
-          {submitting ? "[ 送信中... ]" : "[ 送信 · TRANSMIT -> ]"}
+          {submitting
+            ? isJp
+              ? "[ 送信中... ]"
+              : "[ TRANSMITTING... ]"
+            : isJp
+              ? "[ 送信 · TRANSMIT -> ]"
+              : "[ TRANSMIT ANONYMOUSLY -> ]"}
         </button>
       </div>
     </form>
