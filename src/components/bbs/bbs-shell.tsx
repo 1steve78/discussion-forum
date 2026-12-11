@@ -9,7 +9,6 @@ import {
 } from "@/components/bbs/bbs-tour-modal";
 import {
   CRT_THEME_OPTIONS,
-  type CrtTheme,
   useBbsPreferences,
 } from "@/components/bbs/preferences-provider";
 import { useBbsToast } from "@/components/bbs/toast-provider";
@@ -161,11 +160,18 @@ export function BbsShell({
     );
   };
 
-  const handleSelectTheme = (nextTheme: CrtTheme) => {
-    setTheme(nextTheme);
-    const label =
-      CRT_THEME_OPTIONS.find((item) => item.id === nextTheme)?.shortLabel ??
-      nextTheme.toUpperCase();
+  const currentThemeIndex = Math.max(
+    0,
+    CRT_THEME_OPTIONS.findIndex((item) => item.id === theme)
+  );
+  const currentThemeOption =
+    CRT_THEME_OPTIONS[currentThemeIndex] ?? CRT_THEME_OPTIONS[0];
+
+  const handleCycleTheme = () => {
+    const nextOption =
+      CRT_THEME_OPTIONS[(currentThemeIndex + 1) % CRT_THEME_OPTIONS.length];
+    setTheme(nextOption.id);
+    const label = isJp ? nextOption.jpLabel : nextOption.shortLabel;
     showToast(
       isJp ? `表示テーマ変更: ${label}` : `CRT theme set to ${label}.`,
       "info"
@@ -245,32 +251,18 @@ export function BbsShell({
               {clock.short}
             </span>
 
-            {/* 3 CRT Theme Switcher */}
-            <div
-              role="group"
-              aria-label="CRT color theme"
-              className="flex items-center border border-dimborder bg-crtblack"
+            {/* CRT Theme Cycler */}
+            <button
+              type="button"
+              onClick={handleCycleTheme}
+              aria-label={`Cycle CRT color theme (current: ${currentThemeOption.shortLabel})`}
+              className="btn-term border border-dimborder bg-crtblack px-2 py-0.5 font-bold uppercase text-phosphor"
+              title={`Click to switch CRT theme (current: ${currentThemeOption.shortLabel})`}
             >
-              {CRT_THEME_OPTIONS.map((opt) => {
-                const active = theme === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleSelectTheme(opt.id)}
-                    className={`btn-term px-1.5 py-0.5 font-bold uppercase ${
-                      active
-                        ? "bg-phosphor text-crtblack"
-                        : "bg-crtblack text-emerald"
-                    }`}
-                    title={`Switch CRT theme to ${opt.shortLabel}`}
-                  >
-                    {isJp ? opt.jpLabel : opt.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+              {isJp
+                ? `テーマ: ${currentThemeOption.jpLabel}`
+                : `THEME: ${currentThemeOption.shortLabel}`}
+            </button>
 
             {/* Japanese Density Toggle */}
             <button
