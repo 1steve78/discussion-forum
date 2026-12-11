@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useBbsPreferences } from "@/components/bbs/preferences-provider";
+import {
+  CRT_THEME_OPTIONS,
+  type CrtTheme,
+  useBbsPreferences,
+} from "@/components/bbs/preferences-provider";
+
+const THEME_SWATCH_HEX: Record<CrtTheme, string> = {
+  green: "#00ff1a",
+  amber: "#ffb000",
+  cyan: "#00f0ff",
+};
 
 export type TourFocusZone = "masthead" | "nav" | "main" | "footer" | "topbar";
 
@@ -134,7 +144,7 @@ export function BbsTourModal({
   onStepZoneChange,
   onClose,
 }: BbsTourModalProps) {
-  const { jpMode } = useBbsPreferences();
+  const { theme, jpMode, setTheme, toggleJpMode } = useBbsPreferences();
   const [stepIndex, setStepIndex] = useState(0);
 
   const currentStep = TOUR_STEPS[stepIndex] ?? TOUR_STEPS[0];
@@ -246,6 +256,84 @@ export function BbsTourModal({
               {isJp
                 ? "(このブラウザ内のみに保存)"
                 : "(stored only in this browser)"}
+            </div>
+          )}
+
+          {/* Live Interactive Theme & JP Density Picker on Step 05 */}
+          {currentStep.code === "05" && (
+            <div className="mb-4 space-y-3 border border-dimborder bg-crtblack p-3.5">
+              <div>
+                <div className="mb-2 text-[11px] font-bold uppercase text-phosphor">
+                  &gt; {isJp ? "配色テーマ選択 // SELECT CRT THEME:" : "SELECT CRT THEME:"}
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {CRT_THEME_OPTIONS.map((opt) => {
+                    const active = theme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setTheme(opt.id)}
+                        className={`btn-term flex items-center justify-between border px-3 py-2 text-xs font-bold uppercase ${
+                          active
+                            ? "border-phosphor bg-phosphor text-crtblack"
+                            : "border-dimborder bg-crtblack text-phosphor"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          <span
+                            className="inline-block h-3 w-3 border border-current"
+                            style={{ backgroundColor: THEME_SWATCH_HEX[opt.id] }}
+                            aria-hidden="true"
+                          />
+                          <span>{isJp ? opt.jpLabel : opt.shortLabel}</span>
+                        </span>
+                        <span>{active ? "[✓]" : "[ ]"}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="border-t border-forest pt-3">
+                <div className="mb-2 text-[11px] font-bold uppercase text-phosphor">
+                  &gt;{" "}
+                  {isJp
+                    ? "日本語アクセント // JAPANESE VIBE:"
+                    : "JAPANESE STYLING LEVEL:"}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={isJp}
+                    onClick={() => {
+                      if (!isJp) toggleJpMode();
+                    }}
+                    className={`btn-term border px-3 py-2 text-xs font-bold uppercase ${
+                      isJp
+                        ? "border-phosphor bg-phosphor text-crtblack"
+                        : "border-dimborder bg-crtblack text-phosphor"
+                    }`}
+                  >
+                    [ JP: ON (日本語BBS) ]
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={!isJp}
+                    onClick={() => {
+                      if (isJp) toggleJpMode();
+                    }}
+                    className={`btn-term border px-3 py-2 text-xs font-bold uppercase ${
+                      !isJp
+                        ? "border-phosphor bg-phosphor text-crtblack"
+                        : "border-dimborder bg-crtblack text-phosphor"
+                    }`}
+                  >
+                    [ JP: OFF (ENGLISH) ]
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
