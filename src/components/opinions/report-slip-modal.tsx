@@ -61,7 +61,7 @@ export function ReportSlipModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="report-modal-heading"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/90 p-4"
+      className="crt-backdrop fixed inset-0 z-40 flex items-center justify-center p-4"
     >
       <div className="w-full max-w-md border border-crtred bg-crtblack p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between border-b border-crtred pb-2.5">

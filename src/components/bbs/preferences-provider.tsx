@@ -12,7 +12,12 @@ import {
   JP_MODE_STORAGE_KEY,
 } from "@/lib/anonymous-token";
 
-export type CrtTheme = "green" | "amber" | "cyan";
+export type CrtTheme =
+  | "green"
+  | "amber"
+  | "cyan"
+  | "pookie-dark"
+  | "pookie-light";
 export type JpMode = "jp" | "en";
 
 export const CRT_THEME_OPTIONS: ReadonlyArray<{
@@ -23,6 +28,8 @@ export const CRT_THEME_OPTIONS: ReadonlyArray<{
   { id: "green", shortLabel: "GREEN", jpLabel: "緑P31" },
   { id: "amber", shortLabel: "AMBER", jpLabel: "琥珀P3" },
   { id: "cyan", shortLabel: "CYAN", jpLabel: "蒼98" },
+  { id: "pookie-dark", shortLabel: "POOKIE_B", jpLabel: "ぴん黒" },
+  { id: "pookie-light", shortLabel: "POOKIE_W", jpLabel: "ぴん白" },
 ];
 
 const PREFS_EVENT = "tcr-preferences-change";
@@ -38,7 +45,13 @@ function subscribePrefs(onStoreChange: () => void): () => void {
 
 function getThemeSnapshot(): CrtTheme {
   const stored = window.localStorage.getItem(CRT_THEME_STORAGE_KEY);
-  if (stored === "amber" || stored === "cyan" || stored === "green") {
+  if (
+    stored === "amber" ||
+    stored === "cyan" ||
+    stored === "pookie-dark" ||
+    stored === "pookie-light" ||
+    stored === "green"
+  ) {
     return stored;
   }
   return "green";

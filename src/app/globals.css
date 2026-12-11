@@ -78,6 +78,8 @@
   --crt-forest: #005a08;
   --crt-amber: #ffb000;
   --crt-red: #ff3333;
+  --crt-scanline: rgba(0, 0, 0, 0.28);
+  --crt-backdrop: rgba(0, 0, 0, 0.85);
 
   --background: var(--crt-black);
   --foreground: var(--crt-phosphor);
@@ -133,6 +135,30 @@
   --crt-red: #ff4444;
 }
 
+/* Theme 4: Pookie Black + Pink */
+:root[data-theme="pookie-dark"] {
+  --crt-black: #000000;
+  --crt-phosphor: #ff66b2;
+  --crt-emerald: #ff9ed2;
+  --crt-dimborder: #cc2e7a;
+  --crt-forest: #6b1640;
+  --crt-amber: #ffd166;
+  --crt-red: #ff3b6b;
+}
+
+/* Theme 5: Pookie White + Pink */
+:root[data-theme="pookie-light"] {
+  --crt-black: #ffffff;
+  --crt-phosphor: #e60073;
+  --crt-emerald: #7a003d;
+  --crt-dimborder: #ff66b2;
+  --crt-forest: #ffc2e0;
+  --crt-amber: #b35900;
+  --crt-red: #cc0033;
+  --crt-scanline: rgba(255, 102, 178, 0.08);
+  --crt-backdrop: rgba(45, 0, 24, 0.55);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -159,9 +185,13 @@
   z-index: 50;
   background: linear-gradient(
     rgba(0, 0, 0, 0) 50%,
-    rgba(0, 0, 0, 0.28) 50%
+    var(--crt-scanline) 50%
   );
   background-size: 100% 3px;
+}
+
+.crt-backdrop {
+  background-color: var(--crt-backdrop);
 }
 
 body.scanlines-off .crt-scanlines {

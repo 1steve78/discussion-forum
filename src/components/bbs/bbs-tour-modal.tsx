@@ -7,10 +7,15 @@ import {
   useBbsPreferences,
 } from "@/components/bbs/preferences-provider";
 
-const THEME_SWATCH_HEX: Record<CrtTheme, string> = {
-  green: "#00ff1a",
-  amber: "#ffb000",
-  cyan: "#00f0ff",
+const THEME_SWATCH_STYLE: Record<
+  CrtTheme,
+  { bg: string; accent: string }
+> = {
+  green: { bg: "#000000", accent: "#00ff1a" },
+  amber: { bg: "#000000", accent: "#ffb000" },
+  cyan: { bg: "#000000", accent: "#00f0ff" },
+  "pookie-dark": { bg: "#000000", accent: "#ff66b2" },
+  "pookie-light": { bg: "#ffffff", accent: "#e60073" },
 };
 
 export type TourFocusZone = "masthead" | "nav" | "main" | "footer" | "topbar";
@@ -119,12 +124,12 @@ export const TOUR_STEPS: readonly TourStep[] = [
     summaryEn:
       "Customize your CRT color theme, Japanese styling density, and scanlines anytime from the top control bar.",
     bulletsJp: [
-      "配色テーマ (THEMES): [GREEN] 緑P31 / [AMBER] 琥珀P3 / [CYAN] 蒼98 の3種を切替可能。",
+      "配色テーマ (THEMES): 緑P31 / 琥珀P3 / 蒼98 / ぴん黒 / ぴん白 の5種を切替可能。",
       "日本語表示 (JP: ON/OFF): 日本語アクセント多め (JP: ON) と英語中心 (JP: OFF) を即時切替。",
       "走査線 & 案内: 走査線ON/OFFや [? 案内] ボタンでいつでもこのガイドを再表示できます。",
     ],
     bulletsEn: [
-      "CRT THEMES: Switch instantly between [GREEN] P31, [AMBER] P3, and [CYAN] PC-98.",
+      "CRT THEMES: Switch between [GREEN], [AMBER], [CYAN], [POOKIE_B] (Black+Pink), and [POOKIE_W] (White+Pink).",
       "JAPANESE DENSITY: Toggle [JP: ON / OFF] to switch between full Japanese BBS flavor and clean English.",
       "SCANLINES & TOUR: Toggle CRT scanlines or click [? TOUR] anytime to replay this guide.",
     ],
@@ -192,7 +197,7 @@ export function BbsTourModal({
   return (
     <>
       <div
-        className="fixed inset-0 z-30 bg-black/85"
+        className="crt-backdrop fixed inset-0 z-30"
         aria-hidden="true"
         onClick={onClose}
       />
@@ -266,9 +271,10 @@ export function BbsTourModal({
                 <div className="mb-2 text-[11px] font-bold uppercase text-phosphor">
                   &gt; {isJp ? "配色テーマ選択 // SELECT CRT THEME:" : "SELECT CRT THEME:"}
                 </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {CRT_THEME_OPTIONS.map((opt) => {
                     const active = theme === opt.id;
+                    const swatch = THEME_SWATCH_STYLE[opt.id];
                     return (
                       <button
                         key={opt.id}
@@ -283,10 +289,15 @@ export function BbsTourModal({
                       >
                         <span className="flex items-center gap-2">
                           <span
-                            className="inline-block h-3 w-3 border border-current"
-                            style={{ backgroundColor: THEME_SWATCH_HEX[opt.id] }}
+                            className="inline-flex h-3.5 w-3.5 items-center justify-center border border-current"
+                            style={{ backgroundColor: swatch.bg }}
                             aria-hidden="true"
-                          />
+                          >
+                            <span
+                              className="inline-block h-1.5 w-1.5"
+                              style={{ backgroundColor: swatch.accent }}
+                            />
+                          </span>
                           <span>{isJp ? opt.jpLabel : opt.shortLabel}</span>
                         </span>
                         <span>{active ? "[✓]" : "[ ]"}</span>
