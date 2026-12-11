@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE CONFESSION ROOM // BBS NODE 01 (P31 PHOSPHOR TERMINAL)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: VT323, Share Tech Mono & Courier Prime -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crtblack: '#020603',
+            crtpanel: '#050F07',
+            crtpanelhover: '#091A0D',
+            phosphor: '#39FF14',
+            emerald: '#24A148',
+            forest: '#134E24',
+            dimborder: '#1A5C2A',
+            crtamber: '#FFB000',
+            crtred: '#FF4444',
+          },
+          fontFamily: {
+            mono: ['"Share Tech Mono"', '"Courier Prime"', 'monospace'],
+            vt: ['"VT323"', 'monospace'],
+          },
+          boxShadow: {
+            crt: '0 0 10px rgba(57, 255, 20, 0.25), inset 0 0 8px rgba(57, 255, 20, 0.08)',
+            'crt-sm': '0 0 6px rgba(57, 255, 20, 0.3)',
+            'crt-amber': '0 0 10px rgba(255, 176, 0, 0.3)',
+            'crt-red': '0 0 10px rgba(255, 68, 68, 0.3)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Pitch-Black CRT Base & Phosphor Glow */
+    html, body {
+      background-color: #020603;
+      color: #39FF14;
+      font-family: 'Share Tech Mono', 'Courier Prime', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+      text-shadow: 0 0 4px rgba(57, 255, 20, 0.45);
+    }
+
+    /* Subtle CRT Screen Curvature Vignette */
+    .crt-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      background: radial-gradient(
+        circle at center,
+        transparent 62%,
+        rgba(0, 0, 0, 0.48) 92%,
+        rgba(0, 0, 0, 0.85) 100%
+      );
+    }
+
+    /* Horizontal CRT Scanlines Overlay (Toggleable via body.scanlines-off) */
+    .crt-scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.42) 50%
+      );
+      background-size: 100% 3px;
+      transition: opacity 0.2s ease;
+    }
+    body.scanlines-off .crt-scanlines {
+      opacity: 0;
+    }
+
+    /* Subtle Phosphor Flicker Animation */
+    @keyframes crtFlicker {
+      0%, 100% { opacity: 0.99; }
+      50% { opacity: 0.965; }
+    }
+    .crt-flicker {
+      animation: crtFlicker 0.14s infinite;
+    }
+    body.scanlines-off .crt-flicker {
+      animation: none;
+    }
+
+    /* Blinking Block Cursor */
+    @keyframes blinkBlock {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .bbs-cursor {
+      display: inline-block;
+      animation: blinkBlock 1s infinite;
+    }
+
+    /* Node Online Pulse */
+    @keyframes nodePulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #39FF14; }
+      50% { opacity: 0.35; box-shadow: 0 0 2px #39FF14; }
+    }
+    .node-dot {
+      animation: nodePulse 1.8s infinite ease-in-out;
+    }
+
+    /* Terminal Tactile Buttons */
+    .btn-term {
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.08s ease;
+    }
+    .btn-term:hover:not(:disabled) {
+      background-color: #39FF14;
+      color: #020603;
+      text-shadow: none;
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.65);
+    }
+    .btn-term:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    /* Alert / Danger Terminal Button */
+    .btn-term-danger {
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-term-danger:hover:not(:disabled) {
+      background-color: #FF4444;
+      color: #020603;
+      text-shadow: none;
+      box-shadow: 0 0 12px rgba(255, 68, 68, 0.65);
+    }
+
+    /* Amber Warning Terminal Button */
+    .btn-term-amber {
+      transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-term-amber:hover:not(:disabled) {
+      background-color: #FFB000;
+      color: #020603;
+      text-shadow: none;
+      box-shadow: 0 0 12px rgba(255, 176, 0, 0.65);
+    }
+
+    /* Custom Scrollbar for CRT Terminal */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020603;
+      border-left: 1px solid #134E24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1A5C2A;
+      border: 1px solid #39FF14;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #39FF14;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen selection:bg-phosphor selection:text-crtblack crt-flicker">
+  <!-- CRT Vignette & Scanline Overlays -->
+  <div class="crt-vignette" aria-hidden="true"></div>
+  <div class="crt-scanlines" aria-hidden="true"></div>
+
+  <!-- Toast Notification Stack (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-12 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Report Slip CRT Modal Dialog -->
+  <div id="report-modal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/85 p-4">
+    <div class="bg-crtpanel border border-crtred shadow-crt-red max-w-md w-full p-5 sm:p-6">
+      <div class="flex items-center justify-between border-b border-crtred pb-2.5 mb-4">
+        <div class="flex items-center gap-2 text-crtred font-bold text-sm tracking-wider">
+          <span>[!]</span>
+          <h3>FLAG ENTRY FOR SYSOP REVIEW</h3>
+        </div>
+        <button onclick="closeReportModal()" class="text-xs border border-crtred text-crtred px-2 py-0.5 hover:bg-crtred hover:text-crtblack">[ESC]</button>
+      </div>
+      <p class="text-xs text-emerald mb-3 leading-relaxed">
+        TRANSMITTING REPORT FOR SLIP <span id="report-slip-label" class="font-bold text-phosphor">#ANON-0000</span>. Flagged logs are queued for SysOp inspection to prevent doxxing, spam, or targeted abuse.
+      </p>
+      <label class="block text-xs font-bold text-phosphor uppercase mb-1.5" for="report-reason">&gt; SELECT VIOLATION CODE:</label>
+      <select id="report-reason" class="w-full bg-crtblack border border-dimborder text-phosphor p-2.5 text-xs sm:text-sm font-mono mb-4 focus:outline-none focus:border-phosphor">
+        <option value="Personal Information / Doxxing">[01] PERSONAL INFO / DOXXING</option>
+        <option value="Spam or Automated Bot">[02] AUTOMATED BOT / SPAM</option>
+        <option value="Hate Speech or Harassment">[03] HARASSMENT / ABUSE</option>
+        <option value="Off-Topic / Corrupted Data">[04] OFF-TOPIC / NOISE</option>
+      </select>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeReportModal()" class="btn-term bg-crtblack border border-dimborder text-emerald px-3 py-2 text-xs font-bold uppercase">
+          [ ABORT ]
+        </button>
+        <button onclick="submitReport()" class="btn-term-danger bg-crtblack text-crtred border border-crtred px-4 py-2 text-xs font-bold uppercase">
+          [ TRANSMIT REPORT -&gt; ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top BBS Modem & CRT Control Bar -->
+  <header class="border-b border-dimborder bg-crtpanel/90 relative z-10">
+    <div class="max-w-4xl mx-auto px-4 py-2 border-b border-forest flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-crtblack border border-phosphor text-phosphor font-bold">
+          <span class="w-2 h-2 bg-phosphor inline-block node-dot"></span>
+          ONLINE
+        </span>
+        <span class="text-emerald">CARRIER DETECT: 2400 BAUD</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="live-date-display" class="text-emerald hidden sm:inline">12/11/26 14:27</span>
+        <button
+          id="scanline-toggle-btn"
+          onclick="toggleScanlines()"
+          class="btn-term bg-crtblack border border-dimborder text-phosphor px-2.5 py-0.5 text-[11px] font-bold uppercase"
+          title="Toggle CRT Scanline & Flicker Overlay"
+        >
+          [CRT SCANLINES: ON]
+        </button>
+      </div>
+    </div>
+
+    <!-- ASCII Box-Drawing Masthead Banner -->
+    <div class="max-w-4xl mx-auto px-4 pt-5 pb-5">
+      <div class="border border-phosphor bg-crtblack/80 shadow-crt p-3 sm:p-5 text-center relative">
+        <div class="text-[10px] sm:text-xs text-emerald tracking-widest mb-1 select-none">
+          ╔══════════════════════════════════════════════════════════════════════╗
+        </div>
+        <div class="text-[11px] sm:text-xs text-emerald tracking-[0.22em] uppercase mb-1">
+          ★ ANONYMOUS P31 PHOSPHOR BULLETIN BOARD · EST. 2026 ★
+        </div>
+
+        <!-- Crisp ASCII / Pixel Terminal Title -->
+        <h1 onclick="navigateTo('home')" class="cursor-pointer font-vt text-4xl sm:text-6xl md:text-7xl tracking-wider text-phosphor uppercase leading-none my-1 hover:brightness-110">
+          THE CONFESSION ROOM
+        </h1>
+        <div class="text-xs sm:text-sm text-emerald font-bold tracking-widest mb-2">
+          // BBS NODE 01 — UNFILTERED PUBLIC MESSAGE BASE //
+        </div>
+
+        <p class="text-xs sm:text-sm text-phosphor/90 max-w-xl mx-auto border-t border-b border-forest py-1.5 my-2">
+          &gt; “Speak freely. Nobody needs to know it’s you.” <span class="bbs-cursor">█</span>
+        </p>
+
+        <div class="text-[10px] sm:text-xs text-emerald tracking-widest mt-1 select-none">
+          ╚══════════════════════════════════════════════════════════════════════╝
+        </div>
+      </div>
+
+      <!-- Classic Numbered BBS Main Menu Commands -->
+      <nav aria-label="BBS Main Menu" class="mt-4 pt-2">
+        <div class="text-[11px] text-emerald uppercase mb-2 tracking-wider">
+          MAIN MENU — ENTER SELECTION OR CLICK COMMAND:
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+          <button onclick="navigateTo('home')" id="nav-home" class="nav-btn btn-term px-3 py-2.5 text-xs font-bold uppercase border border-phosphor bg-phosphor text-crtblack text-left sm:text-center">
+            [1] ACTIVE_TOPICS
+          </button>
+          <button onclick="navigateTo('archive')" id="nav-archive" class="nav-btn btn-term px-3 py-2.5 text-xs font-bold uppercase border border-dimborder bg-crtblack text-phosphor text-left sm:text-center">
+            [2] ALL_ARCHIVES
+          </button>
+          <button onclick="navigateTo('qotw')" id="nav-qotw" class="nav-btn btn-term px-3 py-2.5 text-xs font-bold uppercase border border-dimborder bg-crtblack text-phosphor text-left sm:text-center">
+            [3] ★_WEEKLY_PROMPT
+          </button>
+          <button onclick="navigateTo('admin')" id="nav-admin" class="nav-btn btn-term px-3 py-2.5 text-xs font-bold uppercase border border-dimborder bg-crtblack text-phosphor flex items-center justify-between sm:justify-center gap-2">
+            <span>[4] SYSOP_ADMIN</span>
+            <span id="admin-report-badge" class="bg-crtred text-crtblack px-1.5 py-0.2 text-[11px] font-bold">2</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Terminal Viewport -->
+  <main id="app-content" class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 relative z-10">
+    <!-- Dynamic Views Rendered via JavaScript -->
+  </main>
+
+  <!-- Authentic Bottom BBS Status Bar & Privacy Manifesto -->
+  <footer class="border-t border-dimborder bg-crtpanel mt-10 relative z-10">
+    <div class="max-w-4xl mx-auto px-4 py-4">
+      <div class="border border-forest bg-crtblack p-3 text-xs text-emerald leading-relaxed mb-3">
+        <span class="text-phosphor font-bold">[PRIVACY PROTOCOL]:</span> NO ACCOUNTS. NO PROFILES. NO IP ADDRESSES LOGGED PUBLICLY.
+        A volatile local session hash (<code id="footer-token-preview" class="text-phosphor bg-crtpanel px-1 border border-forest">anon_...</code>) prevents duplicate reaction votes. All incoming text is sanitized against script injection.
+      </div>
+
+      <!-- Classic Night Owl BBS Bottom Status Line -->
+      <div class="border-t border-forest pt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-phosphor">
+        <div>User: <span class="font-bold">ANONYMOUS</span></div>
+        <div>Nodes: <span class="font-bold">1</span></div>
+        <div>Auth: <span class="font-bold">NONE</span></div>
+        <div>2400 BAUD · <span id="footer-clock">00:00:00</span> <span class="bbs-cursor">█</span></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Application State & Interactive Terminal Logic -->
+  <script>
+    // =========================================================================
+    // 1. ANONYMOUS LOCAL TOKEN & CRT PREFERENCES
+    // =========================================================================
+    function getOrCreateAnonymousToken() {
+      const STORAGE_KEY = 'tcr_anonymous_token_v1';
+      let token = localStorage.getItem(STORAGE_KEY);
+      if (!token) {
+        const randomHex = Array.from(crypto.getRandomValues(new Uint8Array(6)))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+        token = 'anon_' + randomHex;
+        localStorage.setItem(STORAGE_KEY, token);
+      }
+      return token;
+    }
+
+    const ANON_TOKEN = getOrCreateAnonymousToken();
+    document.getElementById('footer-token-preview').textContent = ANON_TOKEN;
+
+    // Scanline toggle state
+    let scanlinesEnabled = localStorage.getItem('tcr_crt_scanlines') !== 'off';
+    function applyScanlineState() {
+      const btn = document.getElementById('scanline-toggle-btn');
+      if (scanlinesEnabled) {
+        document.body.classList.remove('scanlines-off');
+        if (btn) btn.textContent = '[CRT SCANLINES: ON]';
+      } else {
+        document.body.classList.add('scanlines-off');
+        if (btn) btn.textContent = '[CRT SCANLINES: OFF]';
+      }
+    }
+
+    function toggleScanlines() {
+      scanlinesEnabled = !scanlinesEnabled;
+      localStorage.setItem('tcr_crt_scanlines', scanlinesEnabled ? 'on' : 'off');
+      applyScanlineState();
+      showToast(`CRT scanline phosphor filter ${scanlinesEnabled ? 'ENABLED' : 'BYPASSED'}.`, 'info');
+    }
+    applyScanlineState();
+
+    // Live BBS Clock
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', {
+        month: '2-digit',
+        day: '2-digit',
+        year: '2-digit'
+      });
+      const timeStr = now.toTimeString().split(' ')[0];
+      const topDisplay = document.getElementById('live-date-display');
+      const footerClock = document.getElementById('footer-clock');
+      if (topDisplay) topDisplay.textContent = `${dateStr} ${timeStr.slice(0, 5)}`;
+      if (footerClock) footerClock.textContent = `${dateStr} ${timeStr}`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // =========================================================================
+    // 2. PRE-POPULATED DATABASE STATE (Mirrors Supabase PostgreSQL Schema)
+    // =========================================================================
+    const state = {
+      currentView: 'home', // 'home' | 'archive' | 'topic' | 'admin'
+      activeTopicId: null,
+      isAdminAuthenticated: false,
+      lastSubmissionTime: 0,
+      userReactions: JSON.parse(localStorage.getItem('tcr_user_reactions_v1') || '{}'),
+      topics: [
+        {
+          id: 'topic-01',
+          number: '01',
+          title: 'What is something you wish you could tell someone?',
+          description: 'An unsent letter, a quiet apology, a secret gratitude, or a truth you have carried for years. Transmit it into the message base without attaching your name.',
+          status: 'active',
+          isQuestionOfTheWeek: true,
+          startedLabel: 'Started today',
+          expiresLabel: 'Closes in 6 days',
+          baseCountOffset: 19
+        },
+        {
+          id: 'topic-02',
+          number: '02',
+          title: 'Is college actually preparing us for life?',
+          description: 'Debt, credentials, friendships, outdated syllabi, or life-changing mentorship—be honest about what higher education actually gave you.',
+          status: 'active',
+          isQuestionOfTheWeek: false,
+          startedLabel: 'Started yesterday',
+          expiresLabel: 'Closes in 5 days',
+          baseCountOffset: 38
+        },
+        {
+          id: 'topic-03',
+          number: '03',
+          title: 'What is an unpopular opinion you stand by?',
+          description: 'Say the quiet part out loud. No clout chasing, no profile karma to protect—just defend your honest stance.',
+          status: 'active',
+          isQuestionOfTheWeek: false,
+          startedLabel: 'Started 2 days ago',
+          expiresLabel: 'Closes in 4 days',
+          baseCountOffset: 13
+        },
+        {
+          id: 'topic-00',
+          number: '00',
+          title: 'What small habit keeps you sane when everything feels chaotic?',
+          description: 'Archived thread from last week’s message base. Read-only preservation of community responses.',
+          status: 'closed',
+          isQuestionOfTheWeek: false,
+          startedLabel: 'Archived last week',
+          expiresLabel: 'Closed by SysOp',
+          baseCountOffset: 29
+        }
+      ],
+      opinions: [
+        // Topic 01 Opinions
+        {
+          id: 'op-101',
+          slipCode: '#ANON-1042',
+          topicId: 'topic-01',
+          content: 'I still check your old blog every few months just to see if you finally moved to the coast like you always talked about. I hope you are happier there than we were here.',
+          timestamp: '14 mins ago',
+          isApproved: true,
+          reactions: { relate: 18, real: 11, deep: 9 }
+        },
+        {
+          id: 'op-102',
+          slipCode: '#ANON-1039',
+          topicId: 'topic-01',
+          content: 'To my dad: I know you worked double shifts for fifteen years so I wouldn’t have to worry about tuition. I’m terrible at saying thank you in person, so I’m writing it into the void.',
+          timestamp: '1 hour ago',
+          isApproved: true,
+          reactions: { relate: 34, real: 27, deep: 14 }
+        },
+        {
+          id: 'op-103',
+          slipCode: '#ANON-1031',
+          topicId: 'topic-01',
+          content: 'I didn’t actually forget about our dinner plans three years ago. I was having a panic attack in my parked car two blocks away and was too ashamed to admit it.',
+          timestamp: '3 hours ago',
+          isApproved: true,
+          reactions: { relate: 22, real: 19, deep: 8 }
+        },
+        {
+          id: 'op-104',
+          slipCode: '#ANON-1024',
+          topicId: 'topic-01',
+          content: 'You are not nearly as subtle as you think when you take credit for our team’s late-night work in front of management. Everyone notices.',
+          timestamp: '5 hours ago',
+          isApproved: true,
+          reactions: { relate: 15, real: 21, deep: 2 }
+        },
+
+        // Topic 02 Opinions
+        {
+          id: 'op-201',
+          slipCode: '#ANON-0988',
+          topicId: 'topic-02',
+          content: 'College taught me how to survive on 4 hours of sleep and decode vague instructions from authority figures. Honestly, that turned out to be 90% of corporate life.',
+          timestamp: '2 hours ago',
+          isApproved: true,
+          reactions: { relate: 29, real: 24, deep: 6 }
+        },
+        {
+          id: 'op-202',
+          slipCode: '#ANON-0975',
+          topicId: 'topic-02',
+          content: 'The classes were mostly outdated, but living away from home with people from completely different backgrounds grew me up faster than anything else could have.',
+          timestamp: '6 hours ago',
+          isApproved: true,
+          reactions: { relate: 19, real: 16, deep: 12 }
+        },
+        {
+          id: 'op-203',
+          slipCode: '#ANON-0960',
+          topicId: 'topic-02',
+          content: 'Nobody teaches you how taxes, leases, burnout, or negotiating a salary work. We memorized theory for four years and walked out financially illiterate.',
+          timestamp: 'Yesterday',
+          isApproved: true,
+          reactions: { relate: 41, real: 33, deep: 11 }
+        },
+
+        // Topic 03 Opinions
+        {
+          id: 'op-301',
+          slipCode: '#ANON-0891',
+          topicId: 'topic-03',
+          content: 'Constant availability via smartphones has ruined friendship. Being reachable 24/7 makes people treat real conversations like a chore.',
+          timestamp: '4 hours ago',
+          isApproved: true,
+          reactions: { relate: 26, real: 19, deep: 15 }
+        },
+        {
+          id: 'op-302',
+          slipCode: '#ANON-0884',
+          topicId: 'topic-03',
+          content: 'Most "hustle culture" advice is just survivorship bias dressed up in a podcast microphone.',
+          timestamp: '1 day ago',
+          isApproved: true,
+          reactions: { relate: 31, real: 28, deep: 7 }
+        },
+        {
+          id: 'op-303',
+          slipCode: '#ANON-0872',
+          topicId: 'topic-03',
+          content: 'Rewatching old comfort movies is way more restorative than forcing yourself to keep up with ten new prestige TV shows every month.',
+          timestamp: '2 days ago',
+          isApproved: true,
+          reactions: { relate: 38, real: 14, deep: 5 }
+        },
+
+        // Topic 00 (Archived) Opinions
+        {
+          id: 'op-001',
+          slipCode: '#ANON-0512',
+          topicId: 'topic-00',
+          content: 'Making pour-over coffee in complete silence before checking my phone. Ten minutes where nobody wants anything from me.',
+          timestamp: 'Last week',
+          isApproved: true,
+          reactions: { relate: 45, real: 22, deep: 13 }
+        },
+        {
+          id: 'op-002',
+          slipCode: '#ANON-0499',
+          topicId: 'topic-00',
+          content: 'Walking at night with no headphones on, just listening to wind in the trees and distant traffic.',
+          timestamp: 'Last week',
+          isApproved: true,
+          reactions: { relate: 31, real: 19, deep: 24 }
+        }
+      ],
+      reports: [
+        {
+          id: 'rep-1',
+          opinionId: 'op-104',
+          reason: 'Off-Topic / Workplace Venting',
+          reportedAt: '18 mins ago'
+        },
+        {
+          id: 'rep-2',
+          opinionId: 'op-201',
+          reason: 'Spam or Automated Bot',
+          reportedAt: '1 hour ago'
+        }
+      ],
+      pendingReportOpinionId: null
+    };
+
+    // =========================================================================
+    // 3. UTILITY FUNCTIONS (Sanitization, Terminal Toasts, Counts)
+    // =========================================================================
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styleClass = type === 'error'
+        ? 'border-crtred bg-crtblack text-crtred shadow-crt-red'
+        : type === 'success'
+        ? 'border-phosphor bg-crtblack text-phosphor shadow-crt'
+        : 'border-crtamber bg-crtblack text-crtamber shadow-crt-amber';
+
+      toast.className = `pointer-events-auto border ${styleClass} p-3 text-xs font-mono flex items-start justify-between gap-2 transition-opacity duration-300`;
+      toast.innerHTML = `
+        <div>
+          <span class="font-bold uppercase block mb-0.5">${type === 'error' ? '[ ! SYS_ERR ]' : type === 'success' ? '[ ✓ ACK_OK ]' : '[ * BBS_MSG ]'}</span>
+          <span>${escapeHTML(message)}</span>
+        </div>
+        <button onclick="this.parentElement.remove()" class="font-bold hover:opacity-75">[X]</button>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function getTopicOpinionCount(topic) {
+      const visibleCount = state.opinions.filter(o => o.topicId === topic.id && o.isApproved).length;
+      return topic.baseCountOffset + visibleCount;
+    }
+
+    function updateReportBadge() {
+      const badge = document.getElementById('admin-report-badge');
+      badge.textContent = state.reports.length;
+      badge.style.display = state.reports.length > 0 ? 'inline-block' : 'none';
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION CONTROLLER & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function navigateTo(view, topicId = null) {
+      if (view === 'qotw') {
+        const qotwTopic = state.topics.find(t => t.isQuestionOfTheWeek) || state.topics[0];
+        state.currentView = 'topic';
+        state.activeTopicId = qotwTopic.id;
+      } else {
+        state.currentView = view;
+        state.activeTopicId = topicId;
+      }
+
+      updateNavButtons();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavButtons() {
+      const buttons = {
+        home: document.getElementById('nav-home'),
+        archive: document.getElementById('nav-archive'),
+        qotw: document.getElementById('nav-qotw'),
+        admin: document.getElementById('nav-admin')
+      };
+
+      Object.values(buttons).forEach(btn => {
+        btn.classList.remove('bg-phosphor', 'text-crtblack', 'border-phosphor', 'shadow-crt-sm');
+        btn.classList.add('bg-crtblack', 'text-phosphor', 'border-dimborder');
+      });
+
+      const activate = (btn) => {
+        btn.classList.remove('bg-crtblack', 'text-phosphor', 'border-dimborder');
+        btn.classList.add('bg-phosphor', 'text-crtblack', 'border-phosphor', 'shadow-crt-sm');
+      };
+
+      if (state.currentView === 'home') {
+        activate(buttons.home);
+      } else if (state.currentView === 'archive') {
+        activate(buttons.archive);
+      } else if (state.currentView === 'admin') {
+        activate(buttons.admin);
+      } else if (state.currentView === 'topic') {
+        const currentTopic = state.topics.find(t => t.id === state.activeTopicId);
+        if (currentTopic && currentTopic.isQuestionOfTheWeek) {
+          activate(buttons.qotw);
+        }
+      }
+    }
+
+    // Support classic BBS 1-4 keyboard menu navigation when not typing in an input/textarea
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === '1') navigateTo('home');
+      if (e.key === '2') navigateTo('archive');
+      if (e.key === '3') navigateTo('qotw');
+      if (e.key === '4') navigateTo('admin');
+      if (e.key === 'Escape') closeReportModal();
+    });
+
+    // =========================================================================
+    // 5. VIEW RENDERERS
+    // =========================================================================
+    function renderApp() {
+      updateReportBadge();
+      const container = document.getElementById('app-content');
+
+      switch (state.currentView) {
+        case 'home':
+          container.innerHTML = renderHomeView();
+          break;
+        case 'archive':
+          container.innerHTML = renderArchiveView();
+          break;
+        case 'topic':
+          container.innerHTML = renderTopicDetailView(state.activeTopicId);
+          break;
+        case 'admin':
+          container.innerHTML = renderAdminView();
+          break;
+        default:
+          container.innerHTML = renderHomeView();
+      }
+    }
+
+    // --- VIEW A: HOMEPAGE & CURRENT DISCUSSIONS ---
+    function renderHomeView() {
+      const qotw = state.topics.find(t => t.isQuestionOfTheWeek && t.status === 'active');
+      const activeTopics = state.topics.filter(t => t.status === 'active');
+
+      const qotwSection = qotw ? `
+        <section class="mb-8">
+          <div class="bg-crtpanel border border-phosphor shadow-crt p-5 sm:p-6 relative">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 border-b border-forest pb-2">
+              <span class="px-2 py-0.5 border border-phosphor bg-crtblack text-phosphor text-xs font-bold tracking-wider">
+                ★ QUESTION OF THE WEEK ★
+              </span>
+              <span class="text-xs text-emerald uppercase">${escapeHTML(qotw.startedLabel)} // ${escapeHTML(qotw.expiresLabel)}</span>
+            </div>
+            <h2 class="font-vt text-2xl sm:text-4xl text-phosphor tracking-wide leading-tight mb-2">
+              ${escapeHTML(qotw.number)}. ${escapeHTML(qotw.title)}
+            </h2>
+            <p class="text-xs sm:text-sm text-emerald mb-4 leading-relaxed">
+              &gt; ${escapeHTML(qotw.description)}
+            </p>
+            <div class="border-t border-dashed border-forest pt-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs sm:text-sm font-bold text-phosphor">
+                [■] ${getTopicOpinionCount(qotw)} ANONYMOUS RECORDS LOGGED
+              </div>
+              <button onclick="navigateTo('topic', '${qotw.id}')" class="btn-term bg-phosphor text-crtblack border border-phosphor px-4 py-2 text-xs sm:text-sm font-bold uppercase shadow-crt-sm">
+                [ ENTER DISCUSSION -&gt; ]
+              </button>
+            </div>
+          </div>
+        </section>
+      ` : '';
+
+      const topicCardsHTML = activeTopics.map(topic => `
+        <article class="bg-crtpanel border border-dimborder hover:border-phosphor hover:bg-crtpanelhover p-5 transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase bg-crtblack border border-phosphor text-phosphor">
+                [OPEN]
+              </span>
+              ${topic.isQuestionOfTheWeek ? `<span class="text-[11px] font-bold uppercase text-crtamber">[★ FEATURED_PROMPT]</span>` : ''}
+            </div>
+            <span class="text-xs text-emerald">${escapeHTML(topic.startedLabel)}</span>
+          </div>
+
+          <h3 class="font-vt text-2xl sm:text-3xl text-phosphor tracking-wide mt-2 mb-2">
+            ${escapeHTML(topic.number)}. ${escapeHTML(topic.title)}
+          </h3>
+
+          <p class="text-xs sm:text-sm text-emerald mb-4 line-clamp-2 leading-relaxed">
+            ${escapeHTML(topic.description)}
+          </p>
+
+          <div class="border-t border-dashed border-forest pt-3 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs sm:text-sm text-phosphor">
+              <strong>${getTopicOpinionCount(topic)}</strong> anonymous opinions · <span class="text-emerald">${escapeHTML(topic.startedLabel)}</span>
+            </span>
+            <button onclick="navigateTo('topic', '${topic.id}')" class="btn-term bg-crtblack text-phosphor border border-phosphor px-3.5 py-2 text-xs font-bold uppercase">
+              [ ENTER DISCUSSION -&gt; ]
+            </button>
+          </div>
+        </article>
+      `).join('');
+
+      return `
+        ${qotwSection}
+
+        <section>
+          <div class="flex flex-wrap items-end justify-between gap-2 border-b border-phosphor pb-2 mb-5">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest text-emerald block">DIRECTORY // /MESSAGE_BASE/ACTIVE</span>
+              <h2 class="font-vt text-2xl sm:text-3xl uppercase tracking-wider text-phosphor">CURRENT DISCUSSIONS</h2>
+            </div>
+            <span class="text-xs text-emerald">[${activeTopics.length} ACTIVE THREADS]</span>
+          </div>
+
+          <div class="space-y-4">
+            ${topicCardsHTML}
+          </div>
+
+          <div class="mt-8 p-4 border border-dashed border-dimborder bg-crtpanel/60 text-center">
+            <p class="text-xs sm:text-sm text-emerald mb-2.5">
+              &gt; Query historical message boards or locked weekly threads?
+            </p>
+            <button onclick="navigateTo('archive')" class="btn-term bg-crtblack border border-phosphor text-phosphor px-4 py-2 text-xs font-bold uppercase">
+              [ ACCESS ALL ARCHIVES (${state.topics.length}) -&gt; ]
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- VIEW B: ALL TOPICS / ARCHIVE ---
+    function renderArchiveView() {
+      const cards = state.topics.map(topic => {
+        const isClosed = topic.status === 'closed';
+        return `
+          <article class="bg-crtpanel border ${isClosed ? 'border-forest' : 'border-dimborder hover:border-phosphor'} p-5 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="inline-block px-2 py-0.5 text-[11px] font-bold uppercase border ${isClosed ? 'border-crtamber text-crtamber bg-crtblack' : 'border-phosphor text-phosphor bg-crtblack'}">
+                ${isClosed ? '[CLOSED]' : '[OPEN]'}
+              </span>
+              <span class="text-xs text-emerald">${escapeHTML(topic.startedLabel)} // ${escapeHTML(topic.expiresLabel)}</span>
+            </div>
+            <h3 class="font-vt text-2xl sm:text-3xl text-phosphor tracking-wide my-2">
+              ${escapeHTML(topic.number)}. ${escapeHTML(topic.title)}
+            </h3>
+            <p class="text-xs sm:text-sm text-emerald mb-4">${escapeHTML(topic.description)}</p>
+            <div class="border-t border-dashed border-forest pt-3 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs text-phosphor">
+                <strong>${getTopicOpinionCount(topic)}</strong> archived slips
+              </span>
+              <button onclick="navigateTo('topic', '${topic.id}')" class="btn-term bg-crtblack border border-phosphor text-phosphor px-3.5 py-2 text-xs font-bold uppercase">
+                ${isClosed ? '[ READ LOGS -&gt; ]' : '[ ENTER DISCUSSION -&gt; ]'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <section>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-phosphor pb-3 mb-6">
+            <div>
+              <button onclick="navigateTo('home')" class="text-xs text-emerald hover:text-phosphor mb-1 block">
+                &lt;- CD .. (RETURN TO ACTIVE TOPICS)
+              </button>
+              <h2 class="font-vt text-3xl uppercase tracking-wider text-phosphor">ALL DISCUSSIONS &amp; ARCHIVES</h2>
+            </div>
+            <span class="text-xs bg-crtpanel border border-dimborder text-phosphor px-2.5 py-1">
+              INDEX_COUNT: ${state.topics.length}
+            </span>
+          </div>
+          <div class="space-y-4">
+            ${cards}
+          </div>
+        </section>
+      `;
+    }
+
+    // --- VIEW C: TOPIC DETAIL & ANONYMOUS SUBMISSION ---
+    function renderTopicDetailView(topicId) {
+      const topic = state.topics.find(t => t.id === topicId) || state.topics[0];
+      const topicOpinions = state.opinions.filter(o => o.topicId === topic.id && o.isApproved);
+      const isClosed = topic.status === 'closed';
+
+      const submissionBoxHTML = isClosed ? `
+        <div class="bg-crtpanel border border-crtamber shadow-crt-amber p-5 mb-8 text-center">
+          <div class="inline-block border border-crtamber text-crtamber bg-crtblack px-3 py-1 text-xs font-bold uppercase mb-2">
+            [!] THREAD LOCKED BY SYSOP [CLOSED]
+          </div>
+          <p class="text-xs sm:text-sm text-emerald">
+            Write access disabled for this topic. Existing anonymous transmissions remain readable below.
+          </p>
+        </div>
+      ` : `
+        <form onsubmit="handleOpinionSubmit(event, '${topic.id}')" class="bg-crtpanel border border-phosphor shadow-crt p-5 sm:p-6 mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-forest pb-2.5 mb-4">
+            <span class="font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 text-phosphor">
+              <span class="w-2 h-2 bg-phosphor inline-block node-dot"></span>
+              TRANSMIT ANONYMOUS CONFESSION
+            </span>
+            <span class="text-[11px] text-emerald">NO_LOGIN // NO_IP_TRACE</span>
+          </div>
+
+          <!-- Honeypot field for bot prevention -->
+          <div class="hidden" aria-hidden="true">
+            <label for="website-url-trap">Leave this field empty</label>
+            <input type="text" id="website-url-trap" name="website_url" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <label for="opinion-input" class="sr-only">Write your anonymous opinion</label>
+          <textarea
+            id="opinion-input"
+            rows="4"
+            maxlength="500"
+            required
+            oninput="updateCharCounter(this)"
+            placeholder="> ENTER YOUR CONFESSION... (Once transmitted, it cannot be traced to any identity)"
+            class="w-full bg-crtblack border border-dimborder text-phosphor placeholder:text-emerald/60 p-3.5 text-xs sm:text-sm font-mono focus:outline-none focus:border-phosphor focus:shadow-crt-sm mb-3 resize-y"
+          ></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs text-emerald flex items-center gap-3">
+              <span id="char-counter">0 / 500 BYTES</span>
+              <span>|</span>
+              <span class="text-phosphor">[✓] SANITIZED</span>
+            </div>
+            <button type="submit" class="btn-term bg-phosphor text-crtblack border border-phosphor px-5 py-2.5 text-xs sm:text-sm font-bold uppercase shadow-crt-sm">
+              [ TRANSMIT ANONYMOUSLY -&gt; ]
+            </button>
+          </div>
+        </form>
+      `;
+
+      const slipsHTML = topicOpinions.length === 0 ? `
+        <div class="border border-dashed border-dimborder p-8 text-center bg-crtpanel/40">
+          <p class="text-sm text-emerald">&gt; EMPTY MESSAGE BUFFER. BE THE FIRST TO TRANSMIT.</p>
+        </div>
+      ` : topicOpinions.map(op => {
+        const userReacted = state.userReactions[op.id] || {};
+        const isAlreadyReported = state.reports.some(r => r.opinionId === op.id);
+
+        return `
+          <article class="bg-crtpanel border border-dimborder hover:border-phosphor/80 p-4 sm:p-5 transition-colors">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-emerald border-b border-dashed border-forest pb-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-phosphor bg-crtblack border border-dimborder px-2 py-0.5">${escapeHTML(op.slipCode)}</span>
+                <span>//</span>
+                <span>${escapeHTML(op.timestamp)}</span>
+              </div>
+              <button
+                onclick="openReportModal('${op.id}', '${escapeHTML(op.slipCode)}')"
+                class="text-[11px] uppercase px-1.5 py-0.5 border transition-colors ${isAlreadyReported ? 'border-crtred text-crtred font-bold' : 'border-transparent text-crtamber hover:border-crtred hover:text-crtred'}"
+                title="Flag inappropriate content for SysOp review"
+              >
+                ${isAlreadyReported ? '[! FLAGGED]' : '[REPORT]'}
+              </button>
+            </div>
+
+            <p class="text-sm sm:text-base text-phosphor leading-relaxed whitespace-pre-line mb-4">
+              ${escapeHTML(op.content)}
+            </p>
+
+            <!-- Reaction Bar powered by local anonymous_token -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button
+                onclick="toggleReaction('${op.id}', 'relate')"
+                class="btn-term px-2.5 py-1 text-xs font-mono border ${userReacted.relate ? 'bg-phosphor text-crtblack border-phosphor font-bold shadow-crt-sm' : 'bg-crtblack text-phosphor border-dimborder'}"
+              >
+                [+1 RELATE · ${op.reactions.relate}]
+              </button>
+              <button
+                onclick="toggleReaction('${op.id}', 'real')"
+                class="btn-term px-2.5 py-1 text-xs font-mono border ${userReacted.real ? 'bg-phosphor text-crtblack border-phosphor font-bold shadow-crt-sm' : 'bg-crtblack text-phosphor border-dimborder'}"
+              >
+                [! REAL · ${op.reactions.real}]
+              </button>
+              <button
+                onclick="toggleReaction('${op.id}', 'deep')"
+                class="btn-term px-2.5 py-1 text-xs font-mono border ${userReacted.deep ? 'bg-phosphor text-crtblack border-phosphor font-bold shadow-crt-sm' : 'bg-crtblack text-phosphor border-dimborder'}"
+              >
+                [? DEEP · ${op.reactions.deep}]
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      return `
+        <div>
+          <!-- Breadcrumb Back Button -->
+          <div class="mb-4">
+            <button onclick="navigateTo('home')" class="btn-term bg-crtblack border border-dimborder text-phosphor px-3 py-1.5 text-xs font-bold uppercase">
+              [ &lt;- RETURN TO DIRECTORY ]
+            </button>
+          </div>
+
+          <!-- Topic Header Terminal Box -->
+          <header class="bg-crtpanel border border-phosphor shadow-crt p-5 sm:p-7 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-xs font-bold uppercase border ${isClosed ? 'border-crtamber text-crtamber bg-crtblack' : 'border-phosphor text-phosphor bg-crtblack'}">
+                  ${isClosed ? '[CLOSED]' : '[OPEN]'}
+                </span>
+                ${topic.isQuestionOfTheWeek ? `<span class="px-2 py-0.5 text-[11px] font-bold border border-phosphor text-phosphor">★ QUESTION OF THE WEEK</span>` : ''}
+              </div>
+              <span class="text-xs text-emerald">${escapeHTML(topic.startedLabel)} // ${escapeHTML(topic.expiresLabel)}</span>
+            </div>
+
+            <h2 class="font-vt text-3xl sm:text-4xl text-phosphor tracking-wide leading-tight mb-3">
+              ${escapeHTML(topic.number)}. ${escapeHTML(topic.title)}
+            </h2>
+
+            <p class="text-xs sm:text-sm text-emerald leading-relaxed">
+              &gt; ${escapeHTML(topic.description)}
+            </p>
+          </header>
+
+          <!-- Anonymous Submission Form -->
+          ${submissionBoxHTML}
+
+          <!-- Feed Header -->
+          <div class="flex items-center justify-between border-b border-phosphor pb-2 mb-4">
+            <h3 class="font-bold text-xs sm:text-sm uppercase text-phosphor">
+              LOGGED TRANSMISSIONS (${getTopicOpinionCount(topic)} TOTAL // SHOWING ${topicOpinions.length})
+            </h3>
+            <span class="text-xs text-emerald hidden sm:inline">ORDER: LIFO (NEWEST)</span>
+          </div>
+
+          <!-- Opinions List -->
+          <div class="space-y-4">
+            ${slipsHTML}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW D: SYSOP / ADMIN TERMINAL & MODERATION DASHBOARD ---
+    function renderAdminView() {
+      if (!state.isAdminAuthenticated) {
+        return `
+          <section class="max-w-md mx-auto my-6">
+            <div class="bg-crtpanel border border-phosphor shadow-crt p-6">
+              <div class="border-b border-phosphor pb-3 mb-4 flex items-center justify-between">
+                <span class="font-bold text-sm uppercase tracking-wider text-phosphor">SYSOP RESTRICTED ACCESS</span>
+                <span class="text-xs text-crtred font-bold">[LOCKED]</span>
+              </div>
+              <p class="text-xs text-emerald mb-4 leading-relaxed">
+                &gt; SECURITY LEVEL 9 REQUIRED. In production, SysOp tokens are validated server-side via HTTP-only signed cookies. Enter demo passphrase to initialize console.
+              </p>
+              <form onsubmit="handleAdminLogin(event)">
+                <label for="admin-passcode" class="block text-xs font-bold uppercase text-phosphor mb-1.5">&gt; ENTER SYSOP PASSCODE:</label>
+                <input
+                  type="password"
+                  id="admin-passcode"
+                  value="admin2026"
+                  required
+                  class="w-full bg-crtblack border border-dimborder text-phosphor p-2.5 text-sm font-mono mb-2 focus:outline-none focus:border-phosphor"
+                />
+                <p class="text-[11px] text-emerald mb-4">
+                  Default local key loaded: <code class="text-phosphor bg-crtblack px-1 border border-forest">admin2026</code>
+                </p>
+                <button type="submit" class="w-full btn-term bg-phosphor text-crtblack border border-phosphor py-2.5 text-xs font-bold uppercase shadow-crt-sm">
+                  [ INITIALIZE SYSOP SESSION -&gt; ]
+                </button>
+              </form>
+            </div>
+          </section>
+        `;
+      }
+
+      const totalOpinions = state.topics.reduce((acc, t) => acc + getTopicOpinionCount(t), 0);
+      const activeCount = state.topics.filter(t => t.status === 'active').length;
+
+      const manageTopicsRows = state.topics.map(t => `
+        <div class="bg-crtblack border border-dimborder p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span class="text-[11px] font-bold px-1.5 py-0.5 border ${t.status === 'active' ? 'border-phosphor text-phosphor' : 'border-crtamber text-crtamber'}">
+                [${t.status.toUpperCase()}]
+              </span>
+              ${t.isQuestionOfTheWeek ? `<span class="text-[11px] font-bold text-phosphor">[★ QOTW]</span>` : ''}
+              <span class="text-xs text-emerald">${getTopicOpinionCount(t)} logs</span>
+            </div>
+            <p class="font-vt text-xl text-phosphor tracking-wide">${escapeHTML(t.number)}. ${escapeHTML(t.title)}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="setQuestionOfTheWeek('${t.id}')" class="btn-term bg-crtpanel border border-dimborder text-phosphor px-2.5 py-1.5 text-[11px] font-bold uppercase">
+              ${t.isQuestionOfTheWeek ? '[★ FEATURED]' : '[SET QOTW]'}
+            </button>
+            <button onclick="toggleTopicStatus('${t.id}')" class="border px-2.5 py-1.5 text-[11px] font-bold uppercase ${t.status === 'active' ? 'btn-term-amber border-crtamber text-crtamber bg-crtblack' : 'btn-term border-phosphor text-phosphor bg-crtblack'}">
+              ${t.status === 'active' ? '[CLOSE TOPIC]' : '[REOPEN TOPIC]'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const moderationRows = state.reports.length === 0 ? `
+        <div class="bg-crtblack border border-dashed border-forest p-6 text-center text-xs text-emerald">
+          [✓] MODERATION QUEUE EMPTY — ZERO FLAGGED RECORDS
+        </div>
+      ` : state.reports.map(rep => {
+        const opinion = state.opinions.find(o => o.id === rep.opinionId);
+        if (!opinion) return '';
+        return `
+          <div class="bg-crtblack border border-crtred shadow-crt-red p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+              <span class="font-bold text-crtred uppercase">[!] FLAGGED: ${escapeHTML(opinion.slipCode)} // ${escapeHTML(rep.reason)}</span>
+              <span class="text-crtamber">${escapeHTML(rep.reportedAt)}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-phosphor bg-crtpanel border border-forest p-3 mb-3">
+              “${escapeHTML(opinion.content)}”
+            </p>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button onclick="dismissReport('${rep.id}')" class="btn-term bg-crtpanel border border-phosphor text-phosphor px-3 py-1.5 text-xs font-bold uppercase">
+                [✓ APPROVE / CLEAR FLAG]
+              </button>
+              <button onclick="redactOpinion('${opinion.id}', '${rep.id}')" class="btn-term-danger bg-crtblack text-crtred border border-crtred px-3 py-1.5 text-xs font-bold uppercase">
+                [✕ PURGE / DELETE SLIP]
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-8">
+          <!-- SysOp Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-phosphor pb-3">
+            <div>
+              <span class="text-xs text-phosphor font-bold uppercase">● ROOT SESSION ACTIVE (SYSOP)</span>
+              <h2 class="font-vt text-3xl uppercase tracking-wider text-phosphor">SYSOP CONTROL &amp; MODERATION CONSOLE</h2>
+            </div>
+            <button onclick="handleAdminLogout()" class="btn-term-amber bg-crtblack border border-crtamber text-crtamber px-3 py-1.5 text-xs font-bold uppercase">
+              [ LOCK CONSOLE ]
+            </button>
+          </div>
+
+          <!-- Stats Overview Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-crtpanel border border-dimborder p-4">
+              <span class="text-xs text-emerald uppercase block">ACTIVE THREADS</span>
+              <span class="font-vt text-4xl text-phosphor">${activeCount}</span>
+            </div>
+            <div class="bg-crtpanel border border-dimborder p-4">
+              <span class="text-xs text-emerald uppercase block">TOTAL LOGGED SLIPS</span>
+              <span class="font-vt text-4xl text-phosphor">${totalOpinions}</span>
+            </div>
+            <div class="bg-crtpanel border ${state.reports.length > 0 ? 'border-crtred' : 'border-dimborder'} p-4">
+              <span class="text-xs text-emerald uppercase block">FLAGGED REPORTS</span>
+              <span class="font-vt text-4xl ${state.reports.length > 0 ? 'text-crtred' : 'text-phosphor'}">${state.reports.length}</span>
+            </div>
+          </div>
+
+          <!-- Create New Topic Form -->
+          <section class="bg-crtpanel border border-phosphor shadow-crt p-5 sm:p-6">
+            <h3 class="font-bold text-xs sm:text-sm uppercase border-b border-forest pb-2 mb-4 text-phosphor">
+              + BROADCAST NEW DISCUSSION TOPIC
+            </h3>
+            <form onsubmit="handleCreateTopic(event)" class="space-y-4">
+              <div>
+                <label for="new-topic-title" class="block text-xs font-bold uppercase text-emerald mb-1">&gt; TOPIC PROMPT / HEADLINE:</label>
+                <input
+                  type="text"
+                  id="new-topic-title"
+                  required
+                  placeholder="e.g., What is a truth you realized way too late in life?"
+                  class="w-full bg-crtblack border border-dimborder text-phosphor placeholder:text-emerald/50 p-2.5 text-sm font-mono focus:outline-none focus:border-phosphor"
+                />
+              </div>
+              <div>
+                <label for="new-topic-desc" class="block text-xs font-bold uppercase text-emerald mb-1">&gt; SYSTEM CONTEXT / DESCRIPTION:</label>
+                <textarea
+                  id="new-topic-desc"
+                  rows="2"
+                  required
+                  placeholder="Brief prompt instructions for anonymous callers..."
+                  class="w-full bg-crtblack border border-dimborder text-phosphor placeholder:text-emerald/50 p-2.5 text-xs sm:text-sm font-mono focus:outline-none focus:border-phosphor"
+                ></textarea>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-4">
+                <label class="inline-flex items-center gap-2 text-xs text-phosphor cursor-pointer select-none">
+                  <input type="checkbox" id="new-topic-qotw" class="w-4 h-4 accent-phosphor" />
+                  <span>PIN AS <strong>★ QUESTION OF THE WEEK</strong></span>
+                </label>
+                <button type="submit" class="btn-term bg-phosphor text-crtblack border border-phosphor px-5 py-2.5 text-xs font-bold uppercase shadow-crt-sm">
+                  [ BROADCAST TOPIC -&gt; ]
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Moderation & Reports Queue -->
+          <section class="bg-crtpanel border border-dimborder p-5 sm:p-6">
+            <div class="flex items-center justify-between border-b border-forest pb-2 mb-4">
+              <h3 class="font-bold text-xs sm:text-sm uppercase text-phosphor">
+                MODERATION &amp; FLAGGED QUEUE (${state.reports.length})
+              </h3>
+              <span class="text-xs text-emerald">SYSOP_REVIEW</span>
+            </div>
+            <div class="space-y-3">
+              ${moderationRows}
+            </div>
+          </section>
+
+          <!-- Manage Existing Topics -->
+          <section class="bg-crtpanel border border-dimborder p-5 sm:p-6">
+            <h3 class="font-bold text-xs sm:text-sm uppercase border-b border-forest pb-2 mb-4 text-phosphor">
+              MESSAGE BASE DIRECTORY CONTROL (${state.topics.length})
+            </h3>
+            <div class="space-y-3">
+              ${manageTopicsRows}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE EVENT HANDLERS
+    // =========================================================================
+    function updateCharCounter(textarea) {
+      const counter = document.getElementById('char-counter');
+      if (counter) {
+        counter.textContent = `${textarea.value.length} / 500 BYTES`;
+      }
+    }
+
+    function handleOpinionSubmit(event, topicId) {
+      event.preventDefault();
+
+      // 1. Check Honeypot Anti-Spam Field
+      const honeypot = document.getElementById('website-url-trap');
+      if (honeypot && honeypot.value.trim() !== '') {
+        showToast('Automated bot transmission rejected by firewall.', 'error');
+        return;
+      }
+
+      // 2. Client Rate-Limit Cooldown (5 seconds between posts)
+      const nowMs = Date.now();
+      if (nowMs - state.lastSubmissionTime < 5000) {
+        showToast('MODEM BUSY: Wait 5 seconds before transmitting again.', 'error');
+        return;
+      }
+
+      const input = document.getElementById('opinion-input');
+      const rawContent = input.value.trim();
+      if (!rawContent) return;
+
+      // 3. Generate random anonymous slip ID
+      const randomNum = Math.floor(1050 + Math.random() * 8900);
+      const newOpinion = {
+        id: 'op-' + Date.now(),
+        slipCode: `#ANON-${randomNum}`,
+        topicId: topicId,
+        content: rawContent,
+        timestamp: 'Just now',
+        isApproved: true,
+        reactions: { relate: 0, real: 0, deep: 0 }
+      };
+
+      state.opinions.unshift(newOpinion);
+      state.lastSubmissionTime = nowMs;
+
+      showToast(`Packet ${newOpinion.slipCode} committed to message base.`, 'success');
+      renderApp();
+    }
+
+    function toggleReaction(opinionId, reactionType) {
+      const opinion = state.opinions.find(o => o.id === opinionId);
+      if (!opinion) return;
+
+      if (!state.userReactions[opinionId]) {
+        state.userReactions[opinionId] = {};
+      }
+
+      const alreadyReacted = Boolean(state.userReactions[opinionId][reactionType]);
+      if (alreadyReacted) {
+        opinion.reactions[reactionType] = Math.max(0, opinion.reactions[reactionType] - 1);
+        delete state.userReactions[opinionId][reactionType];
+      } else {
+        opinion.reactions[reactionType] += 1;
+        state.userReactions[opinionId][reactionType] = true;
+      }
+
+      localStorage.setItem('tcr_user_reactions_v1', JSON.stringify(state.userReactions));
+      renderApp();
+    }
+
+    // Report Modal Handlers
+    function openReportModal(opinionId, slipCode) {
+      state.pendingReportOpinionId = opinionId;
+      document.getElementById('report-slip-label').textContent = slipCode;
+      const modal = document.getElementById('report-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeReportModal() {
+      state.pendingReportOpinionId = null;
+      const modal = document.getElementById('report-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitReport() {
+      if (!state.pendingReportOpinionId) return;
+      const reason = document.getElementById('report-reason').value;
+
+      const exists = state.reports.some(r => r.opinionId === state.pendingReportOpinionId);
+      if (exists) {
+        showToast('Record already flagged in SysOp moderation queue.', 'info');
+        closeReportModal();
+        return;
+      }
+
+      state.reports.unshift({
+        id: 'rep-' + Date.now(),
+        opinionId: state.pendingReportOpinionId,
+        reason: reason,
+        reportedAt: 'Just now'
+      });
+
+      closeReportModal();
+      showToast('Report packet routed to SysOp console.', 'success');
+      renderApp();
+    }
+
+    // SysOp / Admin Actions
+    function handleAdminLogin(event) {
+      event.preventDefault();
+      const pass = document.getElementById('admin-passcode').value;
+      if (pass === 'admin2026') {
+        state.isAdminAuthenticated = true;
+        showToast('SysOp access granted. Welcome back.', 'success');
+        renderApp();
+      } else {
+        showToast('ACCESS DENIED: Invalid SysOp passcode (Hint: admin2026)', 'error');
+      }
+    }
+
+    function handleAdminLogout() {
+      state.isAdminAuthenticated = false;
+      showToast('SysOp session terminated.', 'info');
+      renderApp();
+    }
+
+    function handleCreateTopic(event) {
+      event.preventDefault();
+      const titleInput = document.getElementById('new-topic-title');
+      const descInput = document.getElementById('new-topic-desc');
+      const qotwCheckbox = document.getElementById('new-topic-qotw');
+
+      const nextNum = String(state.topics.length).padStart(2, '0');
+      const isQotw = qotwCheckbox.checked;
+
+      if (isQotw) {
+        state.topics.forEach(t => { t.isQuestionOfTheWeek = false; });
+      }
+
+      const newTopic = {
+        id: 'topic-' + Date.now(),
+        number: nextNum,
+        title: titleInput.value.trim(),
+        description: descInput.value.trim(),
+        status: 'active',
+        isQuestionOfTheWeek: isQotw,
+        startedLabel: 'Started just now',
+        expiresLabel: 'Closes in 7 days',
+        baseCountOffset: 0
+      };
+
+      state.topics.unshift(newTopic);
+      showToast(`Topic "${newTopic.title}" broadcasted to BBS Node 01.`, 'success');
+      renderApp();
+    }
+
+    function toggleTopicStatus(topicId) {
+      const topic = state.topics.find(t => t.id === topicId);
+      if (!topic) return;
+      topic.status = topic.status === 'active' ? 'closed' : 'active';
+      topic.expiresLabel = topic.status === 'active' ? 'Reopened by SysOp' : 'Closed by SysOp';
+      showToast(`Topic ${topic.number} state set to [${topic.status.toUpperCase()}].`, 'info');
+      renderApp();
+    }
+
+    function setQuestionOfTheWeek(topicId) {
+      state.topics.forEach(t => {
+        t.isQuestionOfTheWeek = (t.id === topicId);
+      });
+      showToast('Featured Question of the Week updated.', 'success');
+      renderApp();
+    }
+
+    function dismissReport(reportId) {
+      state.reports = state.reports.filter(r => r.id !== reportId);
+      showToast('Flag cleared. Record remains active.', 'info');
+      renderApp();
+    }
+
+    function redactOpinion(opinionId, reportId) {
+      const opinion = state.opinions.find(o => o.id === opinionId);
+      if (opinion) {
+        opinion.isApproved = false;
+      }
+      state.reports = state.reports.filter(r => r.id !== reportId);
+      showToast('Anonymous record purged from message base.', 'success');
+      renderApp();
+    }
+
+    // =========================================================================
+    // 7. INITIAL RENDER ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
