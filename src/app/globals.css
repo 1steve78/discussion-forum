@@ -7,11 +7,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
-  --font-mono: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
-  --font-vt: var(--font-vt323), var(--font-dotgothic16), monospace;
-  --font-pixel: var(--font-silkscreen), var(--font-dotgothic16), monospace;
-  --font-heading: var(--font-silkscreen), var(--font-dotgothic16), monospace;
+  --font-sans: var(--bbs-font-body);
+  --font-mono: var(--bbs-font-mono);
+  --font-vt: var(--bbs-font-display);
+  --font-pixel: var(--bbs-font-masthead);
+  --font-heading: var(--bbs-font-masthead);
 
   /* Dynamic Monochrome CRT Palette (Green / Amber / Cyan) */
   --color-crtblack: var(--crt-black);
@@ -71,6 +71,11 @@
 
 /* Theme 1 (Default): P31 Phosphor Green */
 :root {
+  --bbs-font-body: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
+  --bbs-font-mono: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
+  --bbs-font-display: var(--font-vt323), var(--font-dotgothic16), monospace;
+  --bbs-font-masthead: var(--font-silkscreen), var(--font-dotgothic16), monospace;
+
   --crt-black: #000000;
   --crt-phosphor: #00ff1a;
   --crt-emerald: #00c414;
@@ -159,6 +164,24 @@
   --crt-backdrop: rgba(45, 0, 24, 0.55);
 }
 
+/* Theme 6: Vintage Broadsheet Gazette (Aged Paper, Ink & Terracotta) */
+:root[data-theme="newsprint"] {
+  --crt-black: #f2ece0;
+  --crt-phosphor: #191714;
+  --crt-emerald: #574f44;
+  --crt-dimborder: #8d8272;
+  --crt-forest: #cfc5b3;
+  --crt-amber: #c94a29;
+  --crt-red: #9e2a1b;
+  --crt-scanline: rgba(105, 89, 66, 0.04);
+  --crt-backdrop: rgba(25, 23, 20, 0.62);
+
+  --bbs-font-body: var(--font-libre-baskerville), var(--font-courier-prime), Georgia, serif;
+  --bbs-font-mono: var(--font-courier-prime), var(--font-dotgothic16), monospace;
+  --bbs-font-display: var(--font-playfair-display), var(--font-libre-baskerville), Georgia, serif;
+  --bbs-font-masthead: var(--font-playfair-display), var(--font-libre-baskerville), Georgia, serif;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -167,7 +190,7 @@
   body {
     background-color: var(--crt-black);
     color: var(--crt-phosphor);
-    font-family: var(--font-share-tech-mono), var(--font-dotgothic16), var(--font-courier-prime), monospace;
+    font-family: var(--bbs-font-body);
     overflow-x: hidden;
     min-height: 100vh;
   }
@@ -192,6 +215,28 @@
 
 .crt-backdrop {
   background-color: var(--crt-backdrop);
+}
+
+:root[data-theme="newsprint"] .crt-scanlines {
+  background-image:
+    radial-gradient(rgba(25, 23, 20, 0.055) 0.6px, transparent 0.6px),
+    linear-gradient(to bottom, var(--crt-scanline) 50%, transparent 50%);
+  background-size: 7px 7px, 100% 4px;
+}
+
+:root[data-theme="newsprint"] .bbs-masthead {
+  border-top: 2px solid var(--crt-phosphor);
+  border-bottom: 1px solid var(--crt-phosphor);
+}
+
+:root[data-theme="newsprint"] .bbs-masthead-kicker {
+  font-family: var(--bbs-font-mono);
+  color: var(--crt-amber);
+  font-weight: 700;
+}
+
+:root[data-theme="newsprint"] .font-pixel {
+  letter-spacing: 0.04em;
 }
 
 body.scanlines-off .crt-scanlines {

@@ -16,6 +16,7 @@ const THEME_SWATCH_STYLE: Record<
   cyan: { bg: "#000000", accent: "#00f0ff" },
   "pookie-dark": { bg: "#000000", accent: "#ff66b2" },
   "pookie-light": { bg: "#ffffff", accent: "#e60073" },
+  newsprint: { bg: "#f2ece0", accent: "#c94a29" },
 };
 
 export type TourFocusZone = "masthead" | "nav" | "main" | "footer" | "topbar";
@@ -126,12 +127,12 @@ export const TOUR_STEPS: readonly TourStep[] = [
     summaryEn:
       "Customize your CRT color theme, Japanese styling density, and scanlines anytime from the top control bar.",
     bulletsJp: [
-      "配色テーマ (THEMES): 緑P31 / 琥珀P3 / 蒼98 / ぴん黒 / ぴん白 の5種を切替可能。",
+      "配色テーマ (THEMES): 緑P31 / 琥珀P3 / 蒼98 / ぴん黒 / ぴん白 / 新聞紙 の6種を切替可能。",
       "日本語表示 (JP: ON/OFF): 日本語アクセント多め (JP: ON) と英語中心 (JP: OFF) を即時切替。",
       "走査線 & 案内: 走査線ON/OFFや [? 案内] ボタンでいつでもこのガイドを再表示できます。",
     ],
     bulletsEn: [
-      "CRT THEMES: Switch between [GREEN], [AMBER], [CYAN], [POOKIE_B] (Black+Pink), and [POOKIE_W] (White+Pink).",
+      "THEMES: Switch between [GREEN], [AMBER], [CYAN], [POOKIE_B], [POOKIE_W], and [GAZETTE] (Vintage Newsprint).",
       "JAPANESE DENSITY: Toggle [JP: ON / OFF] to switch between full Japanese BBS flavor and clean English.",
       "SCANLINES & TOUR: Toggle CRT scanlines or click [? TOUR] anytime to replay this guide.",
     ],

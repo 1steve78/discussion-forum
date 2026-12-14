@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import {
   Courier_Prime,
   DotGothic16,
+  Libre_Baskerville,
+  Playfair_Display,
   Share_Tech_Mono,
   Silkscreen,
   VT323,
@@ -40,6 +42,19 @@ const silkscreen = Silkscreen({
   weight: ["400", "700"],
 });
 
+const libreBaskerville = Libre_Baskerville({
+  variable: "--font-libre-baskerville",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+});
+
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair-display",
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+});
+
 export const metadata: Metadata = {
   title: "Paglus匿名 // BBS NODE 01 (匿名掲示板)",
   description:
@@ -50,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${shareTechMono.variable} ${dotGothic16.variable} ${courierPrime.variable} ${vt323.variable} ${silkscreen.variable} h-full antialiased`}
+      className={`${shareTechMono.variable} ${dotGothic16.variable} ${courierPrime.variable} ${vt323.variable} ${silkscreen.variable} ${libreBaskerville.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-crtblack text-phosphor selection:bg-phosphor selection:text-crtblack">
         <div className="crt-scanlines" aria-hidden="true" />

@@ -17,7 +17,8 @@ export type CrtTheme =
   | "amber"
   | "cyan"
   | "pookie-dark"
-  | "pookie-light";
+  | "pookie-light"
+  | "newsprint";
 export type JpMode = "jp" | "en";
 
 export const CRT_THEME_OPTIONS: ReadonlyArray<{
@@ -30,6 +31,7 @@ export const CRT_THEME_OPTIONS: ReadonlyArray<{
   { id: "cyan", shortLabel: "CYAN", jpLabel: "蒼98" },
   { id: "pookie-dark", shortLabel: "POOKIE_B", jpLabel: "ぴん黒" },
   { id: "pookie-light", shortLabel: "POOKIE_W", jpLabel: "ぴん白" },
+  { id: "newsprint", shortLabel: "GAZETTE", jpLabel: "新聞紙" },
 ];
 
 const PREFS_EVENT = "tcr-preferences-change";
@@ -50,6 +52,7 @@ function getThemeSnapshot(): CrtTheme {
     stored === "cyan" ||
     stored === "pookie-dark" ||
     stored === "pookie-light" ||
+    stored === "newsprint" ||
     stored === "green"
   ) {
     return stored;

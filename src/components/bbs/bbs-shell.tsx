@@ -307,11 +307,11 @@ export function BbsShell({
         {/* Crisp Terminal Masthead Banner */}
         <div className="mx-auto max-w-4xl px-4 pb-5 pt-4">
           <div
-            className={`bg-crtblack px-4 py-5 text-center sm:px-6 sm:py-6 ${zoneHighlight(
+            className={`bbs-masthead bg-crtblack px-4 py-5 text-center sm:px-6 sm:py-6 ${zoneHighlight(
               "masthead"
             )}`}
           >
-            <div className="text-[11px] tracking-[0.2em] text-emerald sm:text-xs">
+            <div className="bbs-masthead-kicker text-[11px] tracking-[0.2em] text-emerald sm:text-xs">
               {isJp
                 ? "【 匿名電子掲示板 · BBS NODE 01 · EST. 2026 】"
                 : "ANONYMOUS BBS NODE 01 · EST. 2026"}
@@ -319,9 +319,43 @@ export function BbsShell({
 
             <Link
               href="/"
-              className="my-3 block font-pixel text-3xl font-bold leading-none tracking-wider text-phosphor sm:text-4xl md:text-5xl"
+              className="my-3 flex items-center justify-center gap-3 font-pixel text-3xl font-bold leading-none tracking-wider text-phosphor sm:text-4xl md:text-5xl"
             >
-              Paglus匿名
+              {theme === "newsprint" && (
+                <svg
+                  viewBox="0 0 36 36"
+                  aria-hidden="true"
+                  className="h-8 w-8 shrink-0 sm:h-10 sm:w-10"
+                >
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="11"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                  />
+                  <path
+                    d="M18 7 A11 11 0 0 0 18 29 A7 11 0 0 1 18 7 Z"
+                    fill="currentColor"
+                  />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    fill="none"
+                    stroke="var(--crt-amber)"
+                    strokeWidth="0.9"
+                    strokeDasharray="1.8 2.4"
+                  />
+                </svg>
+              )}
+              <span>Paglus匿名</span>
+              {theme === "newsprint" && (
+                <span className="border border-phosphor bg-phosphor px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-crtblack sm:text-xs">
+                  VOL. I
+                </span>
+              )}
             </Link>
 
             <div className="mx-auto max-w-2xl text-xs text-emerald sm:text-sm">
@@ -335,7 +369,7 @@ export function BbsShell({
           {/* Classic Numbered BBS Main Menu Commands */}
           <nav
             aria-label="BBS Main Menu"
-            className={`mt-4 bg-crtblack ${zoneHighlight("nav")}`}
+            className={`mt-4 bg-crtblack font-mono ${zoneHighlight("nav")}`}
           >
             <div className="mb-2 text-[11px] uppercase tracking-wider text-emerald">
               {isJp
