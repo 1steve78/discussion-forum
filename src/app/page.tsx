@@ -39,14 +39,22 @@ async function ActiveMessageBase() {
               />
             </h2>
           </div>
-          <span className="text-xs text-emerald">
-            [{activeTopics.length}{" "}
-            <BbsText
-              jp="進行中"
-              en={`ACTIVE THREAD${activeTopics.length === 1 ? "" : "S"}`}
-            />
-            ]
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-emerald">
+              [{activeTopics.length}{" "}
+              <BbsText
+                jp="進行中"
+                en={`ACTIVE THREAD${activeTopics.length === 1 ? "" : "S"}`}
+              />
+              ]
+            </span>
+            <Link
+              href="/topics/new"
+              className="btn-term border border-phosphor bg-crtblack px-3 py-1 text-xs font-bold uppercase text-phosphor"
+            >
+              <BbsText jp="[ + 新規話題を作成 ]" en="[ + NEW TOPIC ]" />
+            </Link>
+          </div>
         </div>
 
         {activeTopics.length === 0 ? (
@@ -60,11 +68,20 @@ async function ActiveMessageBase() {
             </p>
             <p className="mb-4 text-xs text-emerald">
               <BbsText
-                jp="現在公開中のスレッドはありません。管理室から新規スレッドを作成できます。"
-                en="No active topics have been broadcasted to BBS Node 01 yet."
+                jp="現在公開中のスレッドはありません。最初の話題を立ち上げましょう。"
+                en="No active topics on BBS Node 01 yet. Start the first open discussion."
               />
             </p>
             <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                href="/topics/new"
+                className="btn-term border border-phosphor bg-phosphor px-4 py-2 text-xs font-bold uppercase text-crtblack"
+              >
+                <BbsText
+                  jp="[ + 新規話題を開く -> ]"
+                  en="[ + START NEW TOPIC -> ]"
+                />
+              </Link>
               {totalTopicCount > 0 && (
                 <Link
                   href="/topics"

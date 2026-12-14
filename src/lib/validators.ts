@@ -40,6 +40,21 @@ export const createTopicSchema = z.object({
   expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
 });
 
+export const createPublicTopicSchema = z.object({
+  title: singleLineText(3, 240, "Topic headline"),
+  description: multiLineText(3, 1000, "Topic context"),
+  expiresAt: z.iso
+    .datetime({ offset: true })
+    .nullable()
+    .optional()
+    .refine(
+      (value) => !value || new Date(value).getTime() > Date.now(),
+      "Auto-close timestamp must be in the future."
+    ),
+  websiteUrl: z.string().optional().default(""),
+  formLoadedAt: z.number().finite().optional(),
+});
+
 export const updateTopicSchema = z
   .object({
     title: singleLineText(3, 240, "Topic headline").optional(),

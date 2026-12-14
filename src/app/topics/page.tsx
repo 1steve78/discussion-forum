@@ -67,9 +67,17 @@ async function ArchiveDirectory({
           </h2>
         </div>
 
-        <span className="border border-dimborder bg-crtblack px-2.5 py-1 text-xs text-phosphor">
-          <BbsText jp="件数 INDEX:" en="INDEX_COUNT:" /> {filteredTopics.length}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="border border-dimborder bg-crtblack px-2.5 py-1 text-xs text-phosphor">
+            <BbsText jp="件数 INDEX:" en="INDEX_COUNT:" /> {filteredTopics.length}
+          </span>
+          <Link
+            href="/topics/new"
+            className="btn-term border border-phosphor bg-crtblack px-3 py-1 text-xs font-bold uppercase text-phosphor"
+          >
+            <BbsText jp="[ + 新規話題 ]" en="[ + NEW TOPIC ]" />
+          </Link>
+        </div>
       </div>
 
       {/* Status Filter Bar */}
@@ -107,8 +115,8 @@ async function ArchiveDirectory({
           </p>
           <p className="text-xs text-emerald">
             <BbsText
-              jp="管理室からスレッドを作成するか、別のフィルタを選択してください。"
-              en="Broadcast a topic from SysOp Admin or switch archive filter."
+              jp="「+ 新規話題」からスレッドを作成するか、別のフィルタを選択してください。"
+              en="Start a new discussion with [+ NEW TOPIC] or switch the archive filter."
             />
           </p>
         </div>

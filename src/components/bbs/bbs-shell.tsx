@@ -21,7 +21,7 @@ import {
 const SCANLINE_EVENT = "tcr-scanline-change";
 const TOUR_EVENT = "tcr-tour-change";
 
-export type BbsNavKey = "home" | "archive" | "qotw" | "admin";
+export type BbsNavKey = "home" | "archive" | "qotw" | "new" | "admin";
 
 function subscribeScanlines(onStoreChange: () => void): () => void {
   window.addEventListener("storage", onStoreChange);
@@ -122,7 +122,7 @@ export function BbsShell({
     };
   }, []);
 
-  // Classic BBS 1-4 keyboard menu navigation when not typing or viewing tour
+  // Classic BBS 1-5 keyboard menu navigation when not typing or viewing tour
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isTourOpen) return;
@@ -141,7 +141,8 @@ export function BbsShell({
       if (event.key === "1") router.push("/");
       if (event.key === "2") router.push("/topics");
       if (event.key === "3") router.push("/topics/weekly");
-      if (event.key === "4") router.push("/admin");
+      if (event.key === "4") router.push("/topics/new");
+      if (event.key === "5") router.push("/admin");
     };
 
     document.addEventListener("keydown", handleKeyDown);
@@ -338,10 +339,10 @@ export function BbsShell({
           >
             <div className="mb-2 text-[11px] uppercase tracking-wider text-emerald">
               {isJp
-                ? "コマンド選択 [1-4] // MAIN MENU:"
-                : "MAIN MENU - ENTER SELECTION [1-4] OR CLICK COMMAND:"}
+                ? "コマンド選択 [1-5] // MAIN MENU:"
+                : "MAIN MENU - ENTER SELECTION [1-5] OR CLICK COMMAND:"}
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-5">
               <Link href="/" className={navClass("home")}>
                 {isJp ? "[1] 進行中 · ACTIVE" : "[1] ACTIVE_TOPICS"}
               </Link>
@@ -349,10 +350,13 @@ export function BbsShell({
                 {isJp ? "[2] 書庫 · ARCHIVES" : "[2] ALL_ARCHIVES"}
               </Link>
               <Link href="/topics/weekly" className={navClass("qotw")}>
-                {isJp ? "[3] ★ 今週の議題" : "[3] * WEEKLY_PROMPT"}
+                {isJp ? "[3] ★ 今週の議題" : "[3] * WEEKLY"}
+              </Link>
+              <Link href="/topics/new" className={navClass("new")}>
+                {isJp ? "[4] + 新規話題" : "[4] + NEW_TOPIC"}
               </Link>
               <Link href="/admin" className={navClass("admin", true)}>
-                <span>{isJp ? "[4] 管理室 · SYSOP" : "[4] SYSOP_ADMIN"}</span>
+                <span>{isJp ? "[5] 管理室" : "[5] SYSOP_ADMIN"}</span>
                 {reportBadgeSlot}
               </Link>
             </div>

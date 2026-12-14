@@ -4,12 +4,19 @@ export const RATE_LIMIT_BUCKETS = {
   // Minimal per-topic message limits: 5s cooldown + max 3 messages per minute per topic
   opinionCooldown: { limit: 1, windowMs: 5_000 },
   opinionPerTopicMinute: { limit: 3, windowMs: 60_000 },
+  // Public topic creation limits: 30s cooldown + max 5 new discussions per hour per IP
+  topicCooldown: { limit: 1, windowMs: 30_000 },
+  topicPerHour: { limit: 5, windowMs: 60 * 60_000 },
   reaction: { limit: 30, windowMs: 60_000 },
   report: { limit: 5, windowMs: 10 * 60_000 },
   adminLogin: { limit: 5, windowMs: 15 * 60_000 },
 } as const;
 
 export type RateLimitBucketName = keyof typeof RATE_LIMIT_BUCKETS;
+
+const MAX_RATE_LIMIT_WINDOW_MS = Math.max(
+  ...Object.values(RATE_LIMIT_BUCKETS).map((bucket) => bucket.windowMs)
+);
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -86,7 +93,7 @@ export function checkRateLimit(
 ): RateLimitResult {
   const { limit, windowMs } = RATE_LIMIT_BUCKETS[bucketName];
   const now = Date.now();
-  pruneStoreIfNeeded(now, 15 * 60_000);
+  pruneStoreIfNeeded(now, MAX_RATE_LIMIT_WINDOW_MS);
 
   const storeKey = `${bucketName}:${clientKey}`;
   const recent = (bucketStore.get(storeKey) ?? []).filter(

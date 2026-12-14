@@ -183,11 +183,13 @@ export async function createTopic(input: CreateTopicInput): Promise<Topic> {
   const db = getDb();
 
   return db.transaction(async (tx) => {
-    const [{ count }] = await tx
-      .select({ count: sql<number>`count(*)::int` })
+    const [{ maxNumber }] = await tx
+      .select({
+        maxNumber: sql<number>`coalesce(max(case when ${topics.topicNumber} ~ '^[0-9]+$' then ${topics.topicNumber}::int else 0 end), 0)`,
+      })
       .from(topics);
 
-    const topicNumber = String((Number(count) || 0) + 1).padStart(2, "0");
+    const topicNumber = String((Number(maxNumber) || 0) + 1).padStart(2, "0");
 
     if (input.isFeatured) {
       await tx

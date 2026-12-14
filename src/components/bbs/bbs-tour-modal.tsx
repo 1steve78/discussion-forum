@@ -55,23 +55,25 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     code: "02",
     zone: "nav",
-    titleJp: "案内 · コマンド操作 [1-4]",
+    titleJp: "案内 · コマンド操作 [1-5]",
     titleEn: "MAIN MENU & KEYBOARD SHORTCUTS",
     summaryJp:
-      "上のメニューをクリックするか、キーボードの [1]〜[4] を押して各エリアへ移動できます。",
+      "上のメニューをクリックするか、キーボードの [1]〜[5] を押して各エリアへ移動できます。",
     summaryEn:
-      "Navigate the entire site by clicking the menu bar above or pressing keys [1] through [4] on your keyboard.",
+      "Navigate the entire site by clicking the menu bar above or pressing keys [1] through [5] on your keyboard.",
     bulletsJp: [
       "[1] 進行中 · ACTIVE (/): 公開中のスレッド一覧と今週の議題。",
       "[2] 書庫 · ARCHIVES (/topics): 公開中・締切済みの全スレッドを検索。",
       "[3] ★ 今週の議題 (/topics/weekly): 注目の討論トピックへ直接移動。",
-      "[4] 管理室 · SYSOP (/admin): 管理者専用のトピック作成・締切・通報審査室。",
+      "[4] + 新規話題 (/topics/new): 管理者権限なしで新しい議論スレッドを開設。",
+      "[5] 管理室 (/admin): 管理者専用のピン留め・締切・削除・通報審査室。",
     ],
     bulletsEn: [
       "[1] ACTIVE_TOPICS (/): Open discussions and the featured weekly prompt.",
       "[2] ALL_ARCHIVES (/topics): Browse every topic and filter [OPEN] vs [CLOSED] threads.",
-      "[3] * WEEKLY_PROMPT (/topics/weekly): Jump straight to the pinned Question of the Week.",
-      "[4] SYSOP_ADMIN (/admin): Passcode-protected console to broadcast, close, or moderate topics.",
+      "[3] * WEEKLY (/topics/weekly): Jump straight to the pinned Question of the Week.",
+      "[4] + NEW_TOPIC (/topics/new): Start a new discussion publicly without admin access.",
+      "[5] SYSOP_ADMIN (/admin): Passcode-protected console to pin QOTW, close, or moderate.",
     ],
   },
   {
